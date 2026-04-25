@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Regresi Logistik Multinomial Dinamis - Plot dan Simulasi</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f8f7f4;color:#1a1a18;min-height:100vh}
+.header{background:#1a1a18;color:#fff;padding:1.25rem 2rem}
+.header h1{font-size:18px;font-weight:650}.header p{font-size:13px;opacity:.7;margin-top:2px}
+.container{max-width:1240px;margin:0 auto;padding:1.5rem 2rem}
+.tabs{display:flex;border-bottom:1px solid #e0dfd7;margin-bottom:1.5rem;flex-wrap:wrap}
+.tab{padding:10px 20px;font-size:14px;cursor:pointer;border:none;background:none;color:#666;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.active{color:#1a1a18;border-bottom:2px solid #1a1a18;font-weight:650}
+.card{background:#fff;border:1px solid #e0dfd7;border-radius:10px;padding:1.25rem;margin-bottom:1rem}
+h2{font-size:16px;margin-bottom:12px}h3{font-size:14px;margin:12px 0 10px;color:#333}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:900px){.grid-4,.grid-3,.grid-2{grid-template-columns:1fr}.container{padding:1rem}}
+.field{display:flex;flex-direction:column;gap:4px}label{font-size:12px;color:#666;font-weight:650}
+input,select{border:1px solid #d4d3cc;border-radius:6px;padding:7px 10px;font-size:13px;background:#fff;width:100%}
+.btn{padding:8px 18px;border-radius:6px;border:1px solid #d4d3cc;background:#fff;color:#1a1a18;font-size:13px;cursor:pointer;font-weight:650}
+.btn:hover{background:#f0efe9}.btn-primary{background:#1a1a18;color:#fff;border-color:#1a1a18}.btn-danger{background:#fee2e2;color:#991b1b;border-color:#fca5a5}.btn-sm{padding:4px 10px;font-size:12px}
+table.dt{width:100%;border-collapse:collapse;font-size:12px}table.dt th{background:#f5f4f0;color:#555;padding:7px 10px;text-align:left;border:1px solid #e0dfd7;font-weight:700;white-space:nowrap}table.dt td{padding:6px 10px;border:1px solid #e0dfd7;white-space:nowrap}.scroll-x{overflow-x:auto}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}.b-blue{background:#dbeafe;color:#1e40af}.b-green{background:#dcfce7;color:#166534}.b-amber{background:#fef3c7;color:#92400e}.b-red{background:#fee2e2;color:#991b1b}
+.alert{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:12px;border:1px solid;white-space:pre-line}.a-info{background:#eff6ff;color:#1e40af;border-color:#bfdbfe}.a-success{background:#f0fdf4;color:#166534;border-color:#bbf7d0}.a-danger{background:#fef2f2;color:#991b1b;border-color:#fecaca}.a-warn{background:#fffbeb;color:#92400e;border-color:#fde68a}
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:1.5rem}.metric{background:#f5f4f0;border-radius:8px;padding:12px;text-align:center;border:1px solid #e0dfd7}.metric-val{font-size:22px;font-weight:800}.metric-lbl{font-size:11px;color:#666;margin-top:3px}
+.upload-area{border:2px dashed #d4d3cc;border-radius:10px;padding:2.5rem;text-align:center;cursor:pointer}.upload-area:hover{background:#f5f4f0;border-color:#999}
+.formula-box{background:#f5f4f0;border-left:3px solid #1a1a18;padding:10px 14px;border-radius:0 6px 6px 0;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#333;margin:8px 0;line-height:1.8;white-space:normal}
+.section-title{font-size:13px;font-weight:750;color:#555;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;margin-top:1.5rem}
+.xbox{display:flex;align-items:center;gap:7px;font-size:13px;background:#f5f4f0;padding:7px 12px;border-radius:6px;border:1px solid #e0dfd7;cursor:pointer}.xbox input{width:auto}.muted{font-size:12px;color:#666}.sig{color:#166534;font-weight:700}.nsig{color:#999}#spinner{display:none;margin-top:12px;color:#666;font-size:14px}
+.small-note{font-size:12px;color:#555;line-height:1.7}.checkline{display:flex;gap:8px;align-items:center}.checkline input{width:auto}
+.plot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.plot-grid.full-width{grid-template-columns:1fr}
+.plot-grid.one-col{grid-template-columns:1fr}
+.plot-card{background:#fff;border:1px solid #deddd5;border-radius:14px;padding:16px;box-shadow:0 8px 22px rgba(0,0,0,.04);overflow:hidden}
+.plot-card canvas{display:block;width:100%;min-height:390px;border:1px solid #eee;border-radius:12px;background:#fff}
+.plot-card .plot-caption{font-size:12px;color:#666;margin:8px 0 10px;line-height:1.5}
+@media(max-width:1100px){.plot-grid{grid-template-columns:1fr}.plot-card canvas{min-height:340px}}
+.sim-input-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.prob-bar{display:grid;grid-template-columns:120px 1fr 65px;align-items:center;gap:8px;margin:8px 0;font-size:13px}
+.prob-track{background:#e9e8e1;border-radius:999px;overflow:hidden;height:20px}
+.prob-fill{background:#1a1a18;height:100%;border-radius:999px}
+.sim-result-card{background:#f5f4f0;border:1px solid #e0dfd7;border-radius:10px;padding:12px;margin-top:12px}
+
+.advanced-panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
+.option-card{background:#fbfbfa;border:1px solid #e5e3dc;border-radius:10px;padding:10px 12px;display:flex;gap:9px;align-items:flex-start}
+.option-card input{width:auto;margin-top:2px}.option-card strong{font-size:13px}.option-card span{display:block;font-size:11px;color:#666;margin-top:3px;line-height:1.5}
+.adv-control-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0 16px}
+.kpi-card{background:#fbfbfa;border:1px solid #e5e3dc;border-radius:12px;padding:12px}.kpi-card .big{font-size:20px;font-weight:800}.kpi-card .lbl{font-size:11px;color:#666;margin-top:3px}
+.heat-cell{min-width:56px;text-align:center;font-weight:700;border-radius:6px}.scenario-box{background:#fbfbfa;border:1px solid #e5e3dc;border-radius:10px;padding:12px;margin:10px 0}
+
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>Regresi Logistik Multinomial Dinamis — Plot & Simulasi</h1>
+  <p>Input Excel/CSV · Pilih Y/X · Plot interpretasi · Simulasi probabilitas · Export hasil</p>
+</div>
+
+<div class="container">
+<div class="tabs">
+<button class="tab active" onclick="switchTab('input',this)">📋 Data</button>
+<button class="tab" onclick="switchTab('upload',this)">📂 Upload Excel/CSV</button>
+<button class="tab" onclick="switchTab('config',this)">⚙️ Konfigurasi</button>
+<button class="tab" onclick="switchTab('results',this)">📊 Hasil Analisis</button>
+<button class="tab" onclick="switchTab('visual',this)">📈 Visualisasi</button>
+<button class="tab" onclick="switchTab('simulation',this)">🧪 Simulasi</button>
+<button class="tab" onclick="switchTab('advanced',this)">📊 Analisis Lanjutan</button>
+</div>
+
+<div id="tab-input">
+  <div class="card">
+    <h2>Data Observasi (<span id="row-count">0</span> baris)</h2>
+    <div id="data-alert" class="alert a-info">Belum ada data. Upload Excel/CSV atau muat data contoh.</div>
+    <div class="scroll-x"><table class="dt" id="data-table"></table></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn" onclick="loadSampleData()">📥 Muat Data Contoh</button>
+      <button class="btn btn-danger" onclick="clearData()">🗑 Hapus Semua</button>
+    </div>
+  </div>
+</div>
+
+<div id="tab-upload" style="display:none">
+  <div class="card">
+    <h2>Upload File Excel atau CSV</h2>
+    <div class="alert a-info">Semua kolom dari file akan terbaca otomatis. Setelah upload, pilih kolom dependen (Y), kategori referensi, dan variabel independen (X).</div>
+    <div class="upload-area" ondrop="handleDrop(event)" ondragover="event.preventDefault()" onclick="document.getElementById('file-input').click()">
+      <div style="font-size:36px">📂</div>
+      <p style="font-size:15px;font-weight:700;margin-top:10px">Klik atau seret file ke sini</p>
+      <p class="muted" style="margin-top:4px">Mendukung .xlsx, .xls, .csv</p>
+      <input type="file" id="file-input" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleFileUpload(event)">
+    </div>
+    <div id="upload-status" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <h3>Download Template</h3>
+    <button class="btn" onclick="downloadTemplate()">⬇ Download Template CSV</button>
+  </div>
+</div>
+
+<div id="tab-config" style="display:none">
+  <div class="card">
+    <h2>Konfigurasi Model Dinamis</h2>
+    <div class="grid-4" style="margin-bottom:14px">
+      <div class="field"><label>Variabel Dependen / Target (Y)</label><select id="conf-y" onchange="onYChange()"></select></div>
+      <div class="field"><label>Kategori Referensi / Baseline</label><select id="conf-ref"></select></div>
+      <div class="field"><label>Kolom ID / Label Observasi</label><select id="conf-id"></select></div>
+      <div class="field"><label>Penanganan Missing Value</label><select id="conf-missing"><option value="error">Error jika ada kosong</option><option value="drop">Drop baris kosong</option></select></div>
+    </div>
+
+    <h3>Variabel Independen (X)</h3>
+    <p class="muted" style="margin-bottom:10px">Centang kolom yang ingin dimasukkan. Kolom numerik dipakai langsung atau distandardisasi sesuai opsi. Kolom kategorikal otomatis dibuat dummy variable.</p>
+    <div id="xvars" style="display:flex;flex-wrap:wrap;gap:10px"></div>
+  </div>
+
+  <div class="card">
+    <h3>Opsi Pra-pemrosesan dan Estimasi</h3>
+    <div class="grid-3">
+      <div class="field">
+        <label>Standardisasi Variabel Numerik</label>
+        <select id="conf-scale">
+          <option value="zscore">Ya, z-score: (x-mean)/SD</option>
+          <option value="none">Tidak, gunakan satuan asli</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Regularisasi</label>
+        <select id="conf-regularization">
+          <option value="none">Tidak ada (MLE murni)</option>
+          <option value="ridge">Ridge / L2 penalized</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Lambda Ridge</label>
+        <input id="conf-lambda" type="number" value="0.001" step="0.001" min="0">
+      </div>
+    </div>
+    <div class="grid-3" style="margin-top:12px">
+      <div class="field">
+        <label>Metode Optimasi</label>
+        <select id="conf-optimizer">
+          <option value="adam">Adam gradient descent</option>
+          <option value="gd">Gradient descent biasa</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Iterasi Maksimum</label>
+        <input id="conf-iter" type="number" value="5000">
+      </div>
+      <div class="field">
+        <label>Learning Rate</label>
+        <input id="conf-lr" type="number" value="0.03" step="0.005">
+      </div>
+    </div>
+    <div class="grid-3" style="margin-top:12px">
+      <div class="field">
+        <label>Toleransi Konvergensi</label>
+        <input id="conf-tol" type="number" value="0.000001" step="0.000001">
+      </div>
+      <div class="field">
+        <label>Standard Error / Covariance</label>
+        <select id="conf-cov">
+          <option value="full">Full covariance matrix (disarankan)</option>
+          <option value="diagonal">Diagonal Hessian saja (cepat, kurang akurat)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Hessian Ridge Stabilizer</label>
+        <input id="conf-hess-ridge" type="number" value="0.000001" step="0.000001" min="0">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Opsi Analisis Lanjutan</h3>
+    <p class="muted" style="margin-bottom:8px">Centang analisis yang ingin digenerate setelah model selesai. Jika tidak dicentang, tab Analisis Lanjutan hanya menampilkan catatan.</p>
+    <div class="advanced-panel">
+      <label class="option-card"><input type="checkbox" id="opt-elasticity"><div><strong>Generate Elasticity</strong><span>Mengukur sensitivitas probabilitas pilihan terhadap perubahan 1% pada variabel numerik.</span></div></label>
+      <label class="option-card"><input type="checkbox" id="opt-sensitivity"><div><strong>Generate Sensitivity Scenario</strong><span>Simulasi perubahan probabilitas jika variabel numerik dinaikkan/diturunkan berdasarkan persentase skenario.</span></div></label>
+      <label class="option-card"><input type="checkbox" id="opt-vot"><div><strong>Generate Value of Time (VOT)</strong><span>Menghitung nilai waktu dari rasio koefisien waktu dan biaya pada skala asli/non-z.</span></div></label>
+    </div>
+    <div class="adv-control-grid">
+      <div class="field"><label>Variabel Waktu untuk VOT</label><select id="adv-time-var"></select></div>
+      <div class="field"><label>Variabel Biaya untuk VOT</label><select id="adv-cost-var"></select></div>
+      <div class="field"><label>Perubahan Skenario Sensitivity (%)</label><input id="adv-sens-pct" type="number" value="10" step="1"></div>
+    </div>
+  </div>
+
+  <div class="card" style="background:#f5f4f0">
+    <h3>Formula Model</h3>
+    <div class="formula-box">ln [ P(Y=k|x) / P(Y=ref|x) ] = β₀ₖ + β₁ₖx₁ + β₂ₖx₂ + ... + βₚₖxₚ</div>
+    <div class="formula-box">P(Y=k|x) = exp(Vₖ) / Σⱼ exp(Vⱼ), dengan V_ref = 0</div>
+    <p class="small-note">Catatan: Jika regularisasi Ridge aktif, estimasi adalah penalized multinomial logit. AIC/BIC dan McFadden R² tetap dihitung memakai unpenalized log-likelihood agar lebih tepat untuk pelaporan.</p>
+  </div>
+
+  <button class="btn btn-primary" onclick="runAnalysis()" style="font-size:15px;padding:10px 28px">▶ Jalankan Analisis</button>
+  <div id="spinner">⏳ Mengestimasi model...</div>
+</div>
+
+<div id="tab-results" style="display:none">
+  <div id="results-content"><div class="alert a-info">Belum ada hasil. Upload data dan jalankan analisis.</div></div>
+</div>
+
+<div id="tab-visual" style="display:none">
+  <div id="visual-content"><div class="alert a-info">Belum ada visualisasi. Jalankan analisis terlebih dahulu.</div></div>
+</div>
+
+<div id="tab-simulation" style="display:none">
+  <div id="simulation-content"><div class="alert a-info">Belum ada simulasi. Jalankan analisis terlebih dahulu.</div></div>
+</div>
+
+<div id="tab-advanced" style="display:none">
+  <div id="advanced-content"><div class="alert a-info">Belum ada analisis lanjutan. Aktifkan opsi pada konfigurasi dan jalankan analisis terlebih dahulu.</div></div>
+</div>
+</div>
+
+<script>
+let dataset=[];let columns=[];let colTypes={};let lastY='';let lastX=[];let lastResults=null;
+
+function $(id){return document.getElementById(id)}
+function cleanHeader(h){return String(h??'').replace(/^\uFEFF/,'').replace(/[\r\n\t]+/g,' ').replace(/\s+/g,' ').trim()}
+function cleanCell(v){if(v===null||v===undefined)return'';if(typeof v==='string')return v.replace(/^\uFEFF/,'').trim();return v}
+function isBlank(v){return v===null||v===undefined||String(v).trim()===''}
+function escapeHtml(v){return String(v??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
+function parseNumber(v){if(typeof v==='number')return v;let s=String(v??'').trim();if(s==='')return NaN;s=s.replace(/Rp/gi,'').replace(/\s/g,'');if(s.includes(',')&&s.includes('.'))s=s.replace(/\./g,'').replace(',','.');else if(s.includes(','))s=s.replace(',','.');return Number(s)}
+function uniqueValues(rows,col){return[...new Set(rows.map(r=>String(r[col]??'').trim()))].filter(v=>v!=='').sort()}
+function fmt(v,d=4){return isNaN(v)||!isFinite(v)?'—':Number(v).toFixed(d)}
+function fmtP(p){if(isNaN(p)||!isFinite(p))return'—';if(p<0.001)return'<0.001';return p.toFixed(3)}
+function star(p){if(isNaN(p)||!isFinite(p))return'';if(p<0.001)return'***';if(p<0.01)return'**';if(p<0.05)return'*';if(p<0.1)return'.';return'ns'}
+function switchTab(t,el){
+ document.querySelectorAll('[id^=tab-]').forEach(e=>e.style.display='none');
+ document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+ $('tab-'+t).style.display='block';
+ if(el)el.classList.add('active');else document.querySelectorAll('.tab')[['input','upload','config','results','visual','simulation','advanced'].indexOf(t)].classList.add('active');
+ if(t==='visual' && lastResults){setTimeout(()=>renderVisualTab(lastResults),40)}
+ if(t==='simulation' && lastResults && !$('simulation-output')){setTimeout(()=>renderSimulationTab(lastResults),40)}
+ if(t==='advanced' && lastResults){setTimeout(()=>renderAdvancedTab(lastResults),40)}
+}
+
+function setDataset(rows){
+  dataset=rows.map(raw=>{const obj={};Object.keys(raw).forEach(k=>{const key=cleanHeader(k);if(key)obj[key]=cleanCell(raw[k])});return obj})
+    .filter(r=>Object.values(r).some(v=>!isBlank(v)));
+  const set=new Set();dataset.forEach(r=>Object.keys(r).forEach(k=>set.add(k)));columns=[...set];
+  inferColumnTypes();renderTable();refreshConfig();
+}
+function inferColumnTypes(){
+  colTypes={};columns.forEach(c=>{
+    const vals=dataset.map(r=>r[c]).filter(v=>!isBlank(v));
+    const ratio=vals.length?vals.filter(v=>Number.isFinite(parseNumber(v))).length/vals.length:0;
+    colTypes[c]=ratio>=0.9?'numeric':'categorical';
+  })
+}
+function renderTable(){
+  $('row-count').textContent=dataset.length;
+  if(!dataset.length){$('data-alert').style.display='block';$('data-table').innerHTML='';return}
+  $('data-alert').style.display='none';
+  let html='<thead><tr>'+columns.map(c=>`<th>${escapeHtml(c)}<br><span class="muted">${colTypes[c]||''}</span></th>`).join('')+'<th>Hapus</th></tr></thead><tbody>';
+  dataset.forEach((r,i)=>{html+='<tr>'+columns.map(c=>`<td>${escapeHtml(r[c]??'')}</td>`).join('')+`<td><button class="btn btn-sm btn-danger" onclick="delRow(${i})">✕</button></td></tr>`});
+  $('data-table').innerHTML=html+'</tbody>';
+}
+function delRow(i){dataset.splice(i,1);setDataset(dataset)}
+function clearData(){dataset=[];columns=[];colTypes={};lastY='';lastX=[];lastResults=null;renderTable();refreshConfig();$('results-content').innerHTML='<div class="alert a-info">Belum ada hasil. Upload data dan jalankan analisis.</div>'; $('visual-content').innerHTML='<div class="alert a-info">Belum ada visualisasi. Jalankan analisis terlebih dahulu.</div>'; $('simulation-content').innerHTML='<div class="alert a-info">Belum ada simulasi. Jalankan analisis terlebih dahulu.</div>'; $('advanced-content').innerHTML='<div class="alert a-info">Belum ada analisis lanjutan. Aktifkan opsi pada konfigurasi dan jalankan analisis terlebih dahulu.</div>'}
+
+function refreshConfig(){
+  const ySel=$('conf-y'),refSel=$('conf-ref'),idSel=$('conf-id'),xBox=$('xvars');
+  if(!columns.length){ySel.innerHTML='<option>Upload data terlebih dahulu</option>';refSel.innerHTML='';idSel.innerHTML='';xBox.innerHTML='<div class="alert a-info">Upload data terlebih dahulu.</div>';return}
+  if(!lastY||!columns.includes(lastY)){lastY=columns.includes('Pilihan Moda')?'Pilihan Moda':columns.find(c=>colTypes[c]==='categorical')||columns[0]}
+  ySel.innerHTML=columns.map(c=>`<option value="${escapeHtml(c)}" ${c===lastY?'selected':''}>${escapeHtml(c)} (${colTypes[c]})</option>`).join('');
+  lastY=ySel.value;
+  const cats=uniqueValues(dataset,lastY);
+  refSel.innerHTML=cats.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  idSel.innerHTML=['(otomatis)',...columns].map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  idSel.value=columns.find(c=>c.toLowerCase()==='id')||'(otomatis)';
+  const xCandidates=columns.filter(c=>c!==lastY);
+  if(!lastX.length)lastX=xCandidates.filter(c=>c.toLowerCase()!=='id');
+  lastX=lastX.filter(c=>xCandidates.includes(c));
+  xBox.innerHTML=xCandidates.map(c=>{
+    const checked=lastX.includes(c)&&c.toLowerCase()!=='id'?'checked':'';
+    return`<label class="xbox"><input type="checkbox" class="xvar" value="${escapeHtml(c)}" ${checked} onchange="saveXSelection()"> ${escapeHtml(c)} <span class="muted">(${colTypes[c]})</span></label>`;
+  }).join('')
+  refreshAdvancedVariableSelectors();
+}
+function refreshAdvancedVariableSelectors(){
+  const timeSel=$('adv-time-var'), costSel=$('adv-cost-var');
+  if(!timeSel || !costSel || !columns.length) return;
+  const numeric=columns.filter(c=>colTypes[c]==='numeric');
+  const opts=numeric.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  timeSel.innerHTML=opts || '<option value="">Tidak ada variabel numerik</option>';
+  costSel.innerHTML=opts || '<option value="">Tidak ada variabel numerik</option>';
+  const guessTime=numeric.find(c=>/waktu|time|tempuh|travel/i.test(c)) || numeric[0] || '';
+  const guessCost=numeric.find(c=>/biaya|cost|tarif|fare|price|harga/i.test(c)) || numeric[1] || numeric[0] || '';
+  if(guessTime) timeSel.value=guessTime;
+  if(guessCost) costSel.value=guessCost;
+}
+function saveXSelection(){lastX=[...document.querySelectorAll('.xvar:checked')].map(e=>e.value)}
+function onYChange(){lastY=$('conf-y').value;lastX=[];refreshConfig()}
+function handleDrop(e){e.preventDefault();const f=e.dataTransfer.files[0];if(f)processFile(f)}
+function handleFileUpload(e){const f=e.target.files[0];if(f)processFile(f);e.target.value=''}
+async function processFile(file){
+  try{
+    $('upload-status').innerHTML='<div class="alert a-info">Membaca file...</div>';
+    let rows=[];const ext=file.name.split('.').pop().toLowerCase();
+    if(ext==='csv'){rows=parseCSV(await file.text())}
+    else if(['xlsx','xls'].includes(ext)){
+      if(typeof XLSX==='undefined')throw new Error('Library XLSX gagal dimuat. Gunakan koneksi internet aktif atau upload CSV.');
+      const buffer=await file.arrayBuffer();const wb=XLSX.read(buffer,{type:'array',cellDates:false,raw:false});
+      const ws=wb.Sheets[wb.SheetNames[0]];rows=XLSX.utils.sheet_to_json(ws,{defval:'',raw:false,blankrows:false})
+    }else throw new Error('Format file tidak didukung. Gunakan .xlsx, .xls, atau .csv.');
+    if(!rows.length)throw new Error('File kosong atau header tidak terbaca.');
+    setDataset(rows);
+    $('upload-status').innerHTML=`<div class="alert a-success">✓ Berhasil membaca ${dataset.length} baris dan ${columns.length} kolom dari ${escapeHtml(file.name)}.</div>`;
+    setTimeout(()=>switchTab('config',null),700)
+  }catch(err){$('upload-status').innerHTML=`<div class="alert a-danger">✗ Gagal membaca file.\nPenyebab: ${escapeHtml(err.message)}</div>`}
+}
+function parseCSV(text){
+  text=text.replace(/^\uFEFF/,'');const delimiter=detectDelimiter(text);const rows=[];let row=[],cell='',inQuotes=false;
+  for(let i=0;i<text.length;i++){const ch=text[i],next=text[i+1];
+    if(ch==='"'){if(inQuotes&&next==='"'){cell+='"';i++}else inQuotes=!inQuotes}
+    else if(ch===delimiter&&!inQuotes){row.push(cell);cell=''}
+    else if((ch==='\n'||ch==='\r')&&!inQuotes){if(ch==='\r'&&next==='\n')i++;row.push(cell);if(row.some(v=>String(v).trim()!==''))rows.push(row);row=[];cell=''}
+    else cell+=ch
+  }
+  row.push(cell);if(row.some(v=>String(v).trim()!==''))rows.push(row);
+  if(rows.length<2)return[];const headers=rows[0].map(cleanHeader);
+  return rows.slice(1).map(r=>{const obj={};headers.forEach((h,i)=>{if(h)obj[h]=cleanCell(r[i]??'')});return obj})
+}
+function detectDelimiter(text){const first=text.split(/\r?\n/)[0]||'';const comma=(first.match(/,/g)||[]).length,semi=(first.match(/;/g)||[]).length,tab=(first.match(/\t/g)||[]).length;if(tab>=comma&&tab>=semi)return'\t';if(semi>comma)return';';return','}
+function downloadTemplate(){const h='ID,Umur,Pendapatan,Punya Mobil,Punya Motor,Moda Saat Ini,Pilihan Moda,Waktu Tempuh,Biaya,Waktu Tunggu,Waktu Akses,Kenyamanan,Kepastian Waktu\n';const d='1,22,2500000,0,1,Motor,Transum,55,5000,12,10,Sedang,Sedang\n2,35,7000000,1,1,Mobil,Mobil,50,30000,5,0,Tinggi,Rendah\n';downloadBlob(h+d,'template_regresi_multinomial.csv','text/csv;charset=utf-8')}
+function downloadBlob(content,name,type){const blob=new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+
+function loadSampleData(){
+ const rows=[
+ [1,22,2500000,0,1,'Motor','Transum',55,5000,12,10,'Sedang','Sedang'],
+ [2,35,7000000,1,1,'Mobil','Mobil',50,30000,5,0,'Tinggi','Rendah'],
+ [3,28,4500000,0,1,'Motor','Motor',38,15000,3,0,'Sedang','Sedang'],
+ [4,41,9000000,1,1,'Mobil','Mobil',50,30000,5,0,'Tinggi','Rendah'],
+ [5,24,3000000,0,1,'Motor','Transum',55,5000,12,10,'Sedang','Sedang'],
+ [6,31,5000000,0,1,'Motor','Motor',38,15000,3,0,'Sedang','Sedang'],
+ [7,38,8000000,1,1,'Mobil','Mobil',50,30000,5,0,'Tinggi','Rendah'],
+ [8,27,4000000,0,0,'Transum','Transum',55,5000,12,10,'Sedang','Sedang'],
+ [9,45,10000000,1,1,'Mobil','Mobil',50,30000,5,0,'Tinggi','Rendah'],
+ [10,21,2000000,0,1,'Motor','Transum',55,5000,12,10,'Sedang','Sedang'],
+ [11,33,6500000,1,1,'Mobil','Mobil',50,30000,5,0,'Tinggi','Rendah'],
+ [12,26,3500000,0,1,'Motor','Motor',38,15000,3,0,'Sedang','Sedang'],
+ [13,29,4200000,0,1,'Motor','Transum',55,5000,12,10,'Sedang','Sedang'],
+ [14,36,7500000,1,1,'Mobil','Mobil',50,30000,5,0,'Tinggi','Rendah'],
+ [15,23,2800000,0,1,'Motor','Transum',55,5000,12,10,'Sedang','Sedang'],
+ [16,30,5200000,0,1,'Motor','Motor',38,15000,3,0,'Sedang','Sedang'],
+ [17,40,8500000,1,1,'Mobil','Mobil',50,30000,5,0,'Tinggi','Rendah'],
+ [18,25,3300000,0,0,'Transum','Transum',55,5000,12,10,'Sedang','Sedang'],
+ [19,32,5600000,0,1,'Motor','Motor',38,15000,3,0,'Sedang','Sedang'],
+ [20,39,8200000,1,1,'Mobil','Mobil',50,30000,5,0,'Tinggi','Rendah']
+ ];
+ const keys=['ID','Umur','Pendapatan','Punya Mobil','Punya Motor','Moda Saat Ini','Pilihan Moda','Waktu Tempuh','Biaya','Waktu Tunggu','Waktu Akses','Kenyamanan','Kepastian Waktu'];
+ setDataset(rows.map(r=>Object.fromEntries(keys.map((k,i)=>[k,r[i]]))))
+}
+function getSelectedX(){saveXSelection();return lastX}
+
+function buildModelRows(yCol, vars, missingMode){
+  let rows=[]; let dropped=0;
+  dataset.forEach((row,idx)=>{
+    const needed=[yCol,...vars]; const hasMissing=needed.some(v=>isBlank(row[v]) || (colTypes[v]==='numeric' && v!==yCol && !Number.isFinite(parseNumber(row[v]))));
+    if(hasMissing){ if(missingMode==='drop') dropped++; else throw new Error(`Terdapat nilai kosong/tidak numerik pada baris ${idx+1}.`); }
+    else rows.push({...row,__origIndex:idx});
+  });
+  return {rows,dropped};
+}
+function prepareFeatures(rows, vars, scaleMode){
+  const specs=[];
+  vars.forEach(v=>{
+    if(colTypes[v]==='numeric'){
+      specs.push({name:v,type:'numeric',source:v,mean:0,sd:1});
+    }else{
+      const cats=uniqueValues(rows,v);
+      if(cats.length<2) return;
+      const ref=cats[0];
+      cats.slice(1).forEach(cat=>specs.push({name:`${v}=${cat}`,type:'dummy',source:v,cat,ref}));
+    }
+  });
+  const rawX=rows.map(row=>[1,...specs.map(sp=>{
+    if(sp.type==='numeric') return parseNumber(row[sp.source]);
+    return String(row[sp.source]).trim()===sp.cat?1:0;
+  })]);
+  const featureNames=['Intercept',...specs.map(s=>s.name)];
+  const means=Array(featureNames.length).fill(0), stds=Array(featureNames.length).fill(1);
+  if(scaleMode==='zscore'){
+    for(let j=1;j<featureNames.length;j++){
+      const sp=specs[j-1]; if(sp.type!=='numeric') continue;
+      const vals=rawX.map(r=>r[j]); means[j]=vals.reduce((a,b)=>a+b,0)/vals.length;
+      const sd=Math.sqrt(vals.map(x=>(x-means[j])**2).reduce((a,b)=>a+b,0)/Math.max(1,vals.length-1)) || 1;
+      stds[j]=sd; sp.mean=means[j]; sp.sd=stds[j];
+    }
+  }
+  const X=rawX.map(r=>r.map((v,j)=>j===0?1:(v-means[j])/stds[j]));
+  return {X,rawX,featureNames,specs,means,stds,scaleMode};
+}
+function softmaxStable(scores){const mx=Math.max(...scores);const ex=scores.map(s=>Math.exp(Math.max(-700,Math.min(700,s-mx))));const sm=ex.reduce((a,b)=>a+b,0);return ex.map(e=>e/sm)}
+function computeScores(x,beta,P,refIdx,nV){
+ const scores=Array(P).fill(0);
+ for(let k=0;k<P;k++){ if(k===refIdx) continue; const kk=k<refIdx?k:k-1; let s=0; for(let j=0;j<nV;j++)s+=beta[kk*nV+j]*x[j]; scores[k]=s; }
+ return scores;
+}
+function computeProbs(Xall,beta,P,refIdx,nV){return Xall.map(x=>softmaxStable(computeScores(x,beta,P,refIdx,nV)))}
+function negLLUnpenalized(beta,Xall,Yidx,P,refIdx,nV){
+ const probs=computeProbs(Xall,beta,P,refIdx,nV);let nll=0;
+ probs.forEach((p,i)=>{nll-=Math.log(Math.max(p[Yidx[i]],1e-15))});return nll;
+}
+function penalty(beta,nV,lambda){let pen=0;if(lambda<=0)return 0;beta.forEach((b,j)=>{if(j%nV!==0)pen += lambda*b*b});return pen}
+function negLL(beta,Xall,Yidx,P,refIdx,nV,lambda){return negLLUnpenalized(beta,Xall,Yidx,P,refIdx,nV)+penalty(beta,nV,lambda)}
+function grad(beta,Xall,Yidx,P,refIdx,nV,lambda){
+ const g=Array(beta.length).fill(0),probs=computeProbs(Xall,beta,P,refIdx,nV);
+ Xall.forEach((x,i)=>{
+  for(let k=0;k<P;k++){ if(k===refIdx) continue; const kk=k<refIdx?k:k-1; const delta=(Yidx[i]===k?1:0)-probs[i][k]; for(let j=0;j<nV;j++)g[kk*nV+j]-=delta*x[j]; }
+ });
+ if(lambda>0)beta.forEach((b,j)=>{if(j%nV!==0)g[j]+=2*lambda*b});
+ return g;
+}
+function optimize(beta,Xall,Yidx,P,refIdx,nV,maxIter,tol,lr,lambda,method){
+ let prev=Infinity,it=0;
+ if(method==='adam'){
+  const m=Array(beta.length).fill(0),v=Array(beta.length).fill(0),b1=.9,b2=.999,eps=1e-8;
+  for(;it<maxIter;it++){
+    const g=grad(beta,Xall,Yidx,P,refIdx,nV,lambda),t=it+1;
+    for(let j=0;j<beta.length;j++){m[j]=b1*m[j]+(1-b1)*g[j];v[j]=b2*v[j]+(1-b2)*g[j]*g[j];const mh=m[j]/(1-b1**t),vh=v[j]/(1-b2**t);beta[j]-=lr*mh/(Math.sqrt(vh)+eps)}
+    const cur=negLL(beta,Xall,Yidx,P,refIdx,nV,lambda);if(Math.abs(prev-cur)<tol){it++;prev=cur;break}prev=cur;
+  }
+ }else{
+  for(;it<maxIter;it++){
+    const g=grad(beta,Xall,Yidx,P,refIdx,nV,lambda);
+    for(let j=0;j<beta.length;j++) beta[j]-=lr*g[j]/Xall.length;
+    const cur=negLL(beta,Xall,Yidx,P,refIdx,nV,lambda);if(Math.abs(prev-cur)<tol){it++;prev=cur;break}prev=cur;
+  }
+ }
+ return {beta,iter:it,nllPen:prev,nll:negLLUnpenalized(beta,Xall,Yidx,P,refIdx,nV)};
+}
+function hessian(beta,Xall,Yidx,P,refIdx,nV,lambda,hessRidge){
+ const M=(P-1)*nV; const H=Array.from({length:M},()=>Array(M).fill(0));
+ const probs=computeProbs(Xall,beta,P,refIdx,nV);
+ Xall.forEach((x,i)=>{
+   const p=probs[i];
+   for(let a=0;a<P;a++){ if(a===refIdx) continue; const aa=a<refIdx?a:a-1;
+     for(let b=0;b<P;b++){ if(b===refIdx) continue; const bb=b<refIdx?b:b-1;
+       const w=p[a]*((a===b?1:0)-p[b]);
+       for(let r=0;r<nV;r++){
+         const baseR=aa*nV+r;
+         for(let c=0;c<nV;c++) H[baseR][bb*nV+c] += w*x[r]*x[c];
+       }
+     }
+   }
+ });
+ if(lambda>0){for(let j=0;j<M;j++){if(j%nV!==0)H[j][j]+=2*lambda}}
+ if(hessRidge>0){for(let j=0;j<M;j++)H[j][j]+=hessRidge}
+ return H;
+}
+function inverseMatrix(A){
+ const n=A.length; const M=A.map((row,i)=>[...row,...Array.from({length:n},(_,j)=>i===j?1:0)]);
+ for(let col=0;col<n;col++){
+   let pivot=col; for(let r=col+1;r<n;r++) if(Math.abs(M[r][col])>Math.abs(M[pivot][col])) pivot=r;
+   if(Math.abs(M[pivot][col])<1e-12) throw new Error('Hessian hampir singular. Coba aktifkan standardisasi, kurangi variabel, atau gunakan Ridge.');
+   [M[col],M[pivot]]=[M[pivot],M[col]];
+   const div=M[col][col]; for(let j=0;j<2*n;j++)M[col][j]/=div;
+   for(let r=0;r<n;r++){ if(r===col)continue; const factor=M[r][col]; for(let j=0;j<2*n;j++)M[r][j]-=factor*M[col][j]; }
+ }
+ return M.map(row=>row.slice(n));
+}
+function computeSE(beta,Xall,Yidx,P,refIdx,nV,lambda,covMethod,hessRidge){
+ const H=hessian(beta,Xall,Yidx,P,refIdx,nV,lambda,hessRidge);
+ if(covMethod==='diagonal') return {se:H.map((row,i)=>row[i]>1e-12?Math.sqrt(1/row[i]):NaN), cov:null, warn:'SE memakai diagonal Hessian saja; p-value hanya pendekatan kasar.'};
+ const inv=inverseMatrix(H);
+ return {se:inv.map((row,i)=>row[i]>0?Math.sqrt(row[i]):NaN), cov:inv, warn:''};
+}
+function erf(x){const a1=.254829592,a2=-.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429,p=.3275911;const sign=x<0?-1:1;x=Math.abs(x);const t=1/(1+p*x);const y=1-(((((a5*t+a4)*t)+a3)*t+a2)*t+a1)*t*Math.exp(-x*x);return sign*y}
+function normCDF(z){return 0.5*(1+erf(z/Math.SQRT2))}
+function gammaln(z){const p=[676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];if(z<0.5)return Math.log(Math.PI)-Math.log(Math.sin(Math.PI*z))-gammaln(1-z);z-=1;let x=0.99999999999980993;for(let i=0;i<p.length;i++)x+=p[i]/(z+i+1);const t=z+p.length-0.5;return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(x)}
+function gammap(a,x){if(x<0||a<=0)return NaN;if(x===0)return 0;if(x<a+1){let ap=a,del=1/a,sum=del;for(let n=1;n<=100;n++){ap++;del*=x/ap;sum+=del;if(Math.abs(del)<Math.abs(sum)*1e-12)break}return sum*Math.exp(-x+a*Math.log(x)-gammaln(a))}else{let b=x+1-a,c=1/1e-30,d=1/b,h=d;for(let i=1;i<=100;i++){let an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-30)d=1e-30;c=b+an/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;let del=d*c;h*=del;if(Math.abs(del-1)<1e-12)break}return 1-Math.exp(-x+a*Math.log(x)-gammaln(a))*h}}
+function chiSqPval(chi2,df){if(df<=0)return 1;return Math.max(0,Math.min(1,1-gammap(df/2,chi2/2)))}
+
+function runAnalysis(){
+ if(dataset.length<5){alert('Minimal 5 observasi diperlukan.');return}
+ const yCol=$('conf-y').value; const vars=getSelectedX().filter(v=>v!==yCol);
+ if(vars.length===0){alert('Pilih minimal satu variabel independen.');return}
+ const missingMode=$('conf-missing').value;
+ let rowsObj; try{rowsObj=buildModelRows(yCol,vars,missingMode)}catch(e){alert(e.message);return}
+ const rows=rowsObj.rows; if(rows.length<5){alert('Observasi valid terlalu sedikit setelah penanganan missing value.');return}
+ const classes=uniqueValues(rows,yCol); if(classes.length<2){alert('Variabel dependen harus memiliki minimal dua kategori.');return}
+ const refCat=$('conf-ref').value||classes[0]; if(!classes.includes(refCat)){alert(`Kategori referensi "${refCat}" tidak ada di data valid.`);return}
+
+ $('spinner').style.display='block';
+ setTimeout(()=>{
+  try{
+   const maxIter=+$('conf-iter').value||5000,tol=+$('conf-tol').value||1e-6,lr=+$('conf-lr').value||0.03;
+   const scaleMode=$('conf-scale').value, optMethod=$('conf-optimizer').value, covMethod=$('conf-cov').value;
+   const reg=$('conf-regularization').value, lambda=reg==='ridge'?(+$('conf-lambda').value||0):0;
+   const hessRidge=+$('conf-hess-ridge').value||0;
+   const refIdx=classes.indexOf(refCat), P=classes.length;
+   const prep=prepareFeatures(rows,vars,scaleMode); const X=prep.X, featureNames=prep.featureNames, nV=featureNames.length;
+   if(nV<2) throw new Error('Tidak ada fitur valid. Cek variabel X yang dipilih.');
+   const Yidx=rows.map(d=>classes.indexOf(String(d[yCol]).trim()));
+   const beta=Array((P-1)*nV).fill(0);
+   const opt=optimize(beta,X,Yidx,P,refIdx,nV,maxIter,tol,lr,lambda,optMethod);
+   const seObj=computeSE(opt.beta,X,Yidx,P,refIdx,nV,lambda,covMethod,hessRidge);
+   const se=seObj.se, probs=computeProbs(X,opt.beta,P,refIdx,nV);
+   const predicted=probs.map(p=>classes[p.indexOf(Math.max(...p))]);
+   const accuracy=predicted.filter((p,i)=>p===String(rows[i][yCol]).trim()).length/rows.length;
+   const proportions=classes.map(c=>rows.filter(d=>String(d[yCol]).trim()===c).length/rows.length);
+   const nullNll=-rows.reduce((s,_,i)=>s+Math.log(Math.max(proportions[Yidx[i]],1e-15)),0);
+   const McFaddenR2=1-(opt.nll/nullNll), chiSqLR=2*(nullNll-opt.nll), df=(P-1)*(nV-1), pChiSq=chiSqPval(Math.max(0,chiSqLR),df);
+   const k=(P-1)*nV, n=rows.length, AIC=2*k+2*opt.nll, BIC=k*Math.log(n)+2*opt.nll;
+   const coefRows=[]; for(let k2=0;k2<P;k2++){ if(k2===refIdx)continue; const kk=k2<refIdx?k2:k2-1; for(let j=0;j<nV;j++){const b=opt.beta[kk*nV+j],s=se[kk*nV+j],z=b/(s||NaN),p=2*(1-normCDF(Math.abs(z)));coefRows.push({cat:classes[k2],var:featureNames[j],coef:b,se:s,z,p,or:Math.exp(Math.max(-700,Math.min(700,b)))})}}
+   const cm={}; classes.forEach(a=>{cm[a]={};classes.forEach(b=>cm[a][b]=0)}); predicted.forEach((p,i)=>cm[String(rows[i][yCol]).trim()][p]++);
+   const warnings=[];
+   if(rows.length < k*10) warnings.push(`Jumlah observasi (${rows.length}) relatif kecil dibanding jumlah parameter (${k}). Risiko overfitting tinggi.`);
+   if(accuracy>=0.98) warnings.push('Akurasi sangat tinggi. Cek kemungkinan perfect separation/overfitting, terutama jika menggunakan data contoh.');
+   if(scaleMode==='zscore') warnings.push('Variabel numerik distandardisasi; OR ditafsirkan per kenaikan 1 standar deviasi, bukan satuan asli.');
+   if(lambda>0) warnings.push('Regularisasi Ridge aktif; koefisien adalah penalized estimate. AIC/BIC dihitung dari unpenalized log-likelihood.');
+   if(seObj.warn) warnings.push(seObj.warn);
+   if(rowsObj.dropped>0) warnings.push(`${rowsObj.dropped} baris di-drop karena missing value.`);
+   renderResults({rows,yCol,vars,classes,refCat,featureNames,coefRows,probs,predicted,accuracy,McFaddenR2,chiSqLR,df,pChiSq,AIC,BIC,nll:opt.nll,nllPen:opt.nllPen,iter:opt.iter,cm,prep,beta:opt.beta,settings:{scaleMode,reg,lambda,optMethod,covMethod,hessRidge,advanced:{elasticity:!!$('opt-elasticity')?.checked,sensitivity:!!$('opt-sensitivity')?.checked,vot:!!$('opt-vot')?.checked,timeVar:$('adv-time-var')?.value||'',costVar:$('adv-cost-var')?.value||'',sensitivityPct:+($('adv-sens-pct')?.value||10)}},warnings,k,n});
+   $('spinner').style.display='none';switchTab('results',null);
+  }catch(err){$('spinner').style.display='none';alert('Gagal menjalankan model: '+err.message)}
+ },50)
+}
+
+
+function convertedCoefRowsOriginalScale(o){
+ const refIdx=o.classes.indexOf(o.refCat), nV=o.featureNames.length;
+ const beta=o.beta || getBetaFromCoefRows(o);
+ const rows=[];
+ for(let k=0;k<o.classes.length;k++){
+   if(k===refIdx) continue;
+   const kk=k<refIdx?k:k-1;
+   let intercept=beta[kk*nV+0];
+   const coefMap=[];
+   for(let j=1;j<nV;j++){
+     const sp=o.prep.specs[j-1];
+     const b=beta[kk*nV+j];
+     if(sp.type==='numeric' && o.settings.scaleMode==='zscore'){
+       const sd=o.prep.stds[j] || 1;
+       const mean=o.prep.means[j] || 0;
+       const bRaw=b/sd;
+       intercept -= b*mean/sd;
+       coefMap.push({cat:o.classes[k],var:o.featureNames[j],coef:bRaw,type:'numeric_raw',mean,sd,coefZ:b});
+     }else{
+       coefMap.push({cat:o.classes[k],var:o.featureNames[j],coef:b,type:sp.type==='numeric'?'numeric':'dummy',mean:o.prep.means[j],sd:o.prep.stds[j],coefZ:b});
+     }
+   }
+   rows.push({cat:o.classes[k],var:'Intercept',coef:intercept,type:'intercept',mean:0,sd:1,coefZ:beta[kk*nV+0]});
+   rows.push(...coefMap);
+ }
+ return rows;
+}
+function utilityFormulaOriginalScaleHTML(o){
+ const converted=convertedCoefRowsOriginalScale(o);
+ const blocks=[];
+ o.classes.forEach(c=>{
+   if(c===o.refCat){blocks.push(`<div class="formula-box">V_${escapeHtml(c)} = 0 &nbsp; <span class="muted">(kategori referensi)</span></div>`);return}
+   const rows=converted.filter(r=>r.cat===c);
+   const terms=rows.map(r=>{
+     if(r.var==='Intercept') return fmt(r.coef,8);
+     const sign=r.coef>=0?'+':'−';
+     return `${sign} ${Math.abs(r.coef).toFixed(8)}·${escapeHtml(r.var)}`;
+   }).join(' ');
+   blocks.push(`<div class="formula-box">V_${escapeHtml(c)} = ${terms}</div>`);
+ });
+ blocks.push(`<div class="formula-box">P(Y=k) = exp(V_k) / Σ exp(V_j)</div>`);
+ return blocks.join('');
+}
+function standardizationStatsHTML(o){
+ const numeric=o.prep.specs.map((sp,i)=>({sp,j:i+1})).filter(x=>x.sp.type==='numeric');
+ if(!numeric.length) return '<p class="muted">Tidak ada variabel numerik yang distandardisasi.</p>';
+ return `<div class="scroll-x"><table class="dt"><thead><tr><th>Variabel Numerik</th><th>Mean (μ)</th><th>Standard Deviation (σ)</th><th>Rumus Z-score</th></tr></thead><tbody>${numeric.map(({sp,j})=>`<tr><td><strong>${escapeHtml(sp.source)}</strong></td><td>${fmt(o.prep.means[j],8)}</td><td>${fmt(o.prep.stds[j],8)}</td><td><code>z = (${escapeHtml(sp.source)} - ${fmt(o.prep.means[j],8)}) / ${fmt(o.prep.stds[j],8)}</code></td></tr>`).join('')}</tbody></table></div>`;
+}
+function convertedCoefTableHTML(o){
+ const rows=convertedCoefRowsOriginalScale(o);
+ return `<div class="scroll-x"><table class="dt"><thead><tr><th>Kategori vs ${escapeHtml(o.refCat)}</th><th>Variabel</th><th>Koef. Z-score β</th><th>Mean</th><th>SD</th><th>Koef. Non-Z β′</th><th>Keterangan</th></tr></thead><tbody>${rows.map(r=>{
+   const note = r.type==='intercept' ? 'Intercept sudah disesuaikan' : (r.type==='numeric_raw' ? 'β′ = β / SD' : 'Tidak berubah');
+   return `<tr><td><span class="badge b-blue">${escapeHtml(r.cat)}</span></td><td style="font-weight:700">${escapeHtml(r.var)}</td><td>${r.var==='Intercept'?fmt(r.coefZ,8):fmt(r.coefZ,8)}</td><td>${r.type==='numeric_raw'?fmt(r.mean,8):'—'}</td><td>${r.type==='numeric_raw'?fmt(r.sd,8):'—'}</td><td>${fmt(r.coef,8)}</td><td>${note}</td></tr>`;
+ }).join('')}</tbody></table></div>`;
+}
+function exportOriginalScaleCSV(){
+ if(!lastResults)return; const o=lastResults;
+ const lines=[];
+ lines.push(['Kategori','Variabel','Koef_ZScore','Mean','SD','Koef_NonZ_OriginalScale','Keterangan'].join(','));
+ convertedCoefRowsOriginalScale(o).forEach(r=>{
+   const note = r.type==='intercept' ? 'Intercept adjusted for original scale' : (r.type==='numeric_raw' ? 'beta_prime = beta / sd' : 'unchanged');
+   lines.push([r.cat,r.var,r.coefZ,r.type==='numeric_raw'?r.mean:'',r.type==='numeric_raw'?r.sd:'',r.coef,note].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
+ });
+ downloadBlob(lines.join('\n'),'koefisien_non_zscore_original_scale.csv','text/csv;charset=utf-8');
+}
+
+function utilityFormulaHTML(classes,refCat,featureNames,coefRows){
+ const blocks=[]; classes.forEach(c=>{
+  if(c===refCat){blocks.push(`<div class="formula-box">V_${escapeHtml(c)} = 0 &nbsp; <span class="muted">(kategori referensi)</span></div>`);return}
+  const rows=coefRows.filter(r=>r.cat===c);
+  const terms=rows.map(r=>{if(r.var==='Intercept')return fmt(r.coef,4);const sign=r.coef>=0?'+':'−';return`${sign} ${Math.abs(r.coef).toFixed(4)}·${escapeHtml(r.var)}`}).join(' ');
+  blocks.push(`<div class="formula-box">V_${escapeHtml(c)} = ${terms}</div>`)
+ });
+ blocks.push(`<div class="formula-box">P(moda k) = exp(V_k) / Σ exp(V_j)</div>`);
+ return blocks.join('')
+}
+function exportResultsCSV(){
+ if(!lastResults)return; const o=lastResults;
+ const lines=[]; lines.push(['Kategori','Variabel','Koefisien','StdError','z','p','Sig','OddsRatio'].join(','));
+ o.coefRows.forEach(r=>lines.push([r.cat,r.var,r.coef,r.se,r.z,r.p,star(r.p),r.or].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')));
+ downloadBlob(lines.join('\n'),'hasil_koefisien_multinomial.csv','text/csv;charset=utf-8');
+}
+
+function downloadCanvasPNG(canvasId, filename){
+ const canvas=$(canvasId); if(!canvas)return; const a=document.createElement('a'); a.href=canvas.toDataURL('image/png'); a.download=filename; a.click();
+}
+function setupCanvas(canvas, forcedHeight=null){
+ const ratio=Math.max(window.devicePixelRatio||1,1);
+ const parentW = canvas.parentElement ? canvas.parentElement.clientWidth : 0;
+ const rect=canvas.getBoundingClientRect();
+ const cssW=Math.max(420, Math.floor(rect.width || parentW || 720));
+ const cssH=Math.max(320, Math.floor(forcedHeight || Number(canvas.dataset.height||0) || rect.height || 420));
+ canvas.style.width='100%';
+ canvas.style.height=cssH+'px';
+ canvas.width=Math.floor(cssW*ratio);
+ canvas.height=Math.floor(cssH*ratio);
+ const ctx=canvas.getContext('2d');
+ ctx.setTransform(ratio,0,0,ratio,0,0);
+ ctx.imageSmoothingEnabled=true;
+ ctx.imageSmoothingQuality='high';
+ return {ctx,w:cssW,h:cssH};
+}
+function niceNumber(x,d=2){
+ if(!Number.isFinite(x))return '—';
+ const ax=Math.abs(x);
+ if(ax>=1000000) return (x/1000000).toFixed(d)+'M';
+ if(ax>=1000) return (x/1000).toFixed(d)+'k';
+ if(ax>=10) return x.toFixed(1);
+ if(ax>=1) return x.toFixed(2);
+ return x.toFixed(3);
+}
+
+function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
+function ellipsize(str,max=32){str=String(str??'');return str.length>max?str.slice(0,max-1)+'…':str}
+function wrapText(ctx,text,x,y,maxWidth,lineHeight,maxLines=2,align='left'){
+ const words=String(text??'').split(/\s+/);
+ let line='', lines=[];
+ for(const word of words){
+   const test=line?line+' '+word:word;
+   if(ctx.measureText(test).width>maxWidth && line){lines.push(line); line=word;}
+   else line=test;
+ }
+ if(line)lines.push(line);
+ if(lines.length>maxLines){lines=lines.slice(0,maxLines); lines[maxLines-1]=ellipsize(lines[maxLines-1],28);}
+ ctx.textAlign=align;
+ lines.forEach((ln,i)=>ctx.fillText(ln,x,y+i*lineHeight));
+ return lines.length*lineHeight;
+}
+
+function drawRoundRect(ctx,x,y,w,h,r){
+ const rr=Math.min(r,w/2,h/2);
+ ctx.beginPath();ctx.moveTo(x+rr,y);ctx.arcTo(x+w,y,x+w,y+h,rr);ctx.arcTo(x+w,y+h,x,y+h,rr);ctx.arcTo(x,y+h,x,y,rr);ctx.arcTo(x,y,x+w,y,rr);ctx.closePath();
+}
+function drawAxes(ctx,w,h,margin,title,yLabel){
+ ctx.clearRect(0,0,w,h); ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+ ctx.fillStyle='#1a1a18'; ctx.font='700 13px system-ui'; ctx.fillText(title,margin.left,18);
+ ctx.strokeStyle='#d4d3cc'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(margin.left, h-margin.bottom); ctx.lineTo(w-margin.right, h-margin.bottom); ctx.lineTo(w-margin.right, margin.top); ctx.stroke();
+ ctx.fillStyle='#666'; ctx.font='11px system-ui'; ctx.save(); ctx.translate(14,(h+margin.top-margin.bottom)/2); ctx.rotate(-Math.PI/2); ctx.fillText(yLabel,0,0); ctx.restore();
+}
+function drawBarChart(canvasId, labels, values, title, yLabel, opts={}){
+ const canvas=$(canvasId); if(!canvas)return; const {ctx,w,h}=setupCanvas(canvas,420);
+ const m={left:72,right:28,top:64,bottom:82}; const plotW=w-m.left-m.right, plotH=h-m.top-m.bottom;
+ ctx.clearRect(0,0,w,h); ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+ ctx.fillStyle='#1a1a18'; ctx.font='800 17px system-ui'; ctx.textAlign='left'; ctx.fillText(title,m.left,26);
+ ctx.fillStyle='#666'; ctx.font='12px system-ui'; ctx.fillText(yLabel,m.left,45);
+ ctx.fillStyle='#fbfbfa'; drawRoundRect(ctx,m.left,m.top,plotW,plotH,10); ctx.fill();
+ const maxVal=Math.max(...values,1); ctx.font='11px system-ui'; ctx.textAlign='right';
+ for(let t=0;t<=5;t++){const val=maxVal*t/5, y=m.top+plotH-(val/maxVal)*plotH; ctx.strokeStyle=t===0?'#c9c8c0':'#ecebe6'; ctx.lineWidth=t===0?1.2:1; ctx.beginPath(); ctx.moveTo(m.left,y); ctx.lineTo(m.left+plotW,y); ctx.stroke(); ctx.fillStyle='#666'; ctx.fillText(opts.percent?Math.round(val*100)+'%':niceNumber(val,1),m.left-10,y+4)}
+ const barGap=plotW/Math.max(labels.length,1), barW=Math.min(64,barGap*.55);
+ values.forEach((v,i)=>{const x=m.left+i*barGap+barGap/2-barW/2; const bh=(v/maxVal)*plotH; const y=m.top+plotH-bh; const grad=ctx.createLinearGradient(0,y,0,m.top+plotH); grad.addColorStop(0,'#1e40af'); grad.addColorStop(1,'#93c5fd'); ctx.fillStyle=grad; drawRoundRect(ctx,x,y,barW,Math.max(2,bh),7); ctx.fill(); ctx.fillStyle='#1a1a18'; ctx.font='700 12px system-ui'; ctx.textAlign='center'; ctx.fillText(opts.percent?(v*100).toFixed(1)+'%':niceNumber(v,1),x+barW/2,y-7); ctx.fillStyle='#444'; ctx.font='11px system-ui'; ctx.save(); ctx.translate(x+barW/2,m.top+plotH+18); ctx.rotate(labels.length>4?-Math.PI/7:0); ctx.fillText(String(labels[i]).slice(0,26),0,0); ctx.restore();});
+ ctx.save(); ctx.translate(18,m.top+plotH/2); ctx.rotate(-Math.PI/2); ctx.fillStyle='#333'; ctx.font='600 12px system-ui'; ctx.textAlign='center'; ctx.fillText(yLabel,0,0); ctx.restore();
+}
+function drawGroupedProbChart(canvasId,o){
+ const canvas=$(canvasId); if(!canvas)return; const {ctx,w,h}=setupCanvas(canvas,460);
+ const legendW=Math.min(150,Math.max(90,w*.16));
+ const m={left:82,right:legendW+28,top:70,bottom:92}; const plotW=w-m.left-m.right, plotH=h-m.top-m.bottom;
+ ctx.clearRect(0,0,w,h); ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+ ctx.fillStyle='#1a1a18'; ctx.font='800 17px system-ui'; ctx.textAlign='left'; ctx.fillText('Rata-rata Probabilitas Prediksi per Kelas Aktual',m.left,26);
+ ctx.fillStyle='#666'; ctx.font='12px system-ui'; ctx.fillText('Apakah model memberi probabilitas tinggi pada kelas aktual.',m.left,47);
+ ctx.fillStyle='#fbfbfa'; drawRoundRect(ctx,m.left,m.top,plotW,plotH,10); ctx.fill();
+ const groups=o.classes; const vals=groups.map(act=>{const idxs=o.rows.map((r,i)=>String(r[o.yCol]).trim()===act?i:-1).filter(i=>i>=0); return o.classes.map((c,ci)=>idxs.length?idxs.reduce((s,i)=>s+o.probs[i][ci],0)/idxs.length:0)});
+ const palette=['#e53935','#1e88e5','#43a047','#8e24aa','#fb8c00','#00acc1','#6d4c41','#3949ab'];
+ ctx.font='11px system-ui'; ctx.textAlign='right';
+ for(let t=0;t<=5;t++){const val=t/5,y=m.top+plotH-val*plotH; ctx.strokeStyle=t===0?'#c9c8c0':'#ecebe6'; ctx.beginPath(); ctx.moveTo(m.left,y); ctx.lineTo(m.left+plotW,y); ctx.stroke(); ctx.fillStyle='#666'; ctx.fillText(Math.round(val*100)+'%',m.left-10,y+4)}
+ const groupW=plotW/Math.max(groups.length,1), barW=Math.max(4,Math.min(24,groupW/(o.classes.length+1)));
+ vals.forEach((arr,gi)=>{const center=m.left+gi*groupW+groupW/2; arr.forEach((v,ci)=>{const x=center-(o.classes.length*barW)/2+ci*barW; const bh=v*plotH, y=m.top+plotH-bh; ctx.fillStyle=palette[ci%palette.length]; drawRoundRect(ctx,x,y,barW*.78,Math.max(2,bh),4); ctx.fill();}); ctx.fillStyle='#333'; ctx.font='11px system-ui'; ctx.textAlign='center'; ctx.save(); ctx.translate(center,m.top+plotH+18); ctx.rotate(groups.length>4?-Math.PI/7:0); ctx.fillText(ellipsize(groups[gi],20),0,0); ctx.restore();});
+ const lx=m.left+plotW+18; let ly=m.top+6; ctx.textAlign='left'; ctx.font='12px system-ui'; o.classes.forEach((c,i)=>{ctx.fillStyle=palette[i%palette.length]; drawRoundRect(ctx,lx,ly,24,10,3); ctx.fill(); ctx.fillStyle='#333'; ctx.fillText(ellipsize(c,18),lx+32,ly+10); ly+=22;});
+ ctx.save(); ctx.translate(22,m.top+plotH/2); ctx.rotate(-Math.PI/2); ctx.fillStyle='#333'; ctx.font='600 12px system-ui'; ctx.textAlign='center'; ctx.fillText('Probabilitas rata-rata',0,0); ctx.restore();
+}
+function drawCoefficientPlot(canvasId,o){
+ const rows=o.coefRows.filter(r=>r.var!=='Intercept').sort((a,b)=>Math.abs(b.coef)-Math.abs(a.coef)).slice(0,16);
+ const canvas=$(canvasId); if(!canvas)return;
+ const dynamicH=Math.max(500, rows.length*36+150);
+ const {ctx,w,h}=setupCanvas(canvas,dynamicH);
+ const labelW=clamp(Math.round(w*0.33),150,230);
+ const m={left:labelW+26,right:62,top:92,bottom:54};
+ const plotW=Math.max(220,w-m.left-m.right), plotH=h-m.top-m.bottom;
+ ctx.clearRect(0,0,w,h); ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+ ctx.fillStyle='#1a1a18'; ctx.font='800 17px system-ui'; ctx.textAlign='left';
+ ctx.fillText('Koefisien Terbesar Berdasarkan |β|',24,28);
+ ctx.fillStyle='#666'; ctx.font='12px system-ui';
+ wrapText(ctx,'Bar kanan = meningkatkan log-odds, bar kiri = menurunkan log-odds.',24,49,w-48,15,2,'left');
+ if(!rows.length){ctx.fillStyle='#555';ctx.fillText('Tidak ada koefisien selain intercept.',24,90);return}
+ const maxAbs=Math.max(...rows.map(r=>Math.abs(r.coef)),1e-9);
+ const mid=m.left+plotW/2; const rowH=plotH/rows.length;
+ ctx.fillStyle='#fbfbfa'; drawRoundRect(ctx,m.left,m.top,plotW,plotH,10); ctx.fill();
+ for(let t=-2;t<=2;t++){
+   const x=mid+(t/2)*(plotW/2);
+   ctx.strokeStyle=t===0?'#bdbbb2':'#ecebe6'; ctx.lineWidth=t===0?1.3:1;
+   ctx.beginPath(); ctx.moveTo(x,m.top); ctx.lineTo(x,m.top+plotH); ctx.stroke();
+   ctx.fillStyle='#777'; ctx.font='10px system-ui'; ctx.textAlign='center'; ctx.fillText(niceNumber(t*maxAbs/2,2),x,m.top+plotH+19);
+ }
+ rows.forEach((r,i)=>{
+   const y=m.top+i*rowH+rowH*.23;
+   const bh=Math.max(8,Math.min(18,rowH*.52));
+   const bw=Math.abs(r.coef)/maxAbs*(plotW/2-32);
+   ctx.fillStyle='#555'; ctx.font='11px system-ui'; ctx.textAlign='right';
+   const label=`${r.cat}: ${r.var}`;
+   ctx.fillText(ellipsize(label,26),m.left-12,y+bh*.70);
+   ctx.fillStyle=r.coef>=0?'#2563eb':'#dc2626';
+   if(r.coef>=0){drawRoundRect(ctx,mid,y,bw,bh,5)}else{drawRoundRect(ctx,mid-bw,y,bw,bh,5)}
+   ctx.fill();
+   ctx.font='10px system-ui'; ctx.fillStyle='#222';
+   if(r.coef>=0){
+     ctx.textAlign='left'; ctx.fillText(fmt(r.coef,3),Math.min(mid+bw+6,w-38),y+bh*.72);
+   }else{
+     ctx.textAlign='right';
+     ctx.fillText(fmt(r.coef,3),Math.max(mid-bw-6,m.left+8),y+bh*.72);
+   }
+ });
+}
+function renderPlots(o){
+ const actualCounts=o.classes.map(c=>o.rows.filter(r=>String(r[o.yCol]).trim()===c).length);
+ const predCounts=o.classes.map(c=>o.predicted.filter(p=>p===c).length);
+ drawBarChart('plot-actual',o.classes,actualCounts,'Distribusi Kelas Aktual','Jumlah Observasi');
+ drawBarChart('plot-pred',o.classes,predCounts,'Distribusi Kelas Prediksi','Jumlah Observasi');
+ drawCoefficientPlot('plot-coef',o);
+ drawGroupedProbChart('plot-prob',o);
+}
+function defaultRawValueForFeature(o,sp){
+ const vals=o.rows.map(r=>r[sp.source]).filter(v=>!isBlank(v));
+ if(sp.type==='numeric'){
+   const nums=vals.map(parseNumber).filter(Number.isFinite); return nums.length?nums.reduce((a,b)=>a+b,0)/nums.length:0;
+ }
+ const freq={}; vals.forEach(v=>{v=String(v).trim();freq[v]=(freq[v]||0)+1}); return Object.keys(freq).sort((a,b)=>freq[b]-freq[a])[0]||'';
+}
+function renderSimulation(o){
+ const uniqueSources=[...new Set(o.prep.specs.map(s=>s.source))];
+ const fields=uniqueSources.map(src=>{
+   const related=o.prep.specs.filter(s=>s.source===src); const type=colTypes[src];
+   const def=defaultRawValueForFeature(o,related[0]);
+   if(type==='numeric') return `<div class="field"><label>${escapeHtml(src)} <span class="muted">(default: rata-rata)</span></label><input type="number" step="any" class="sim-var" data-source="${escapeHtml(src)}" data-type="numeric" value="${Number(def).toFixed(6)}"></div>`;
+   const cats=uniqueValues(o.rows,src); return `<div class="field"><label>${escapeHtml(src)} <span class="muted">(default: modus)</span></label><select class="sim-var" data-source="${escapeHtml(src)}" data-type="categorical">${cats.map(c=>`<option value="${escapeHtml(c)}" ${c===def?'selected':''}>${escapeHtml(c)}</option>`).join('')}</select></div>`;
+ }).join('');
+ return `<div class="section-title">Simulasi Prediksi Y Berdasarkan Nilai Input</div><div class="card"><p class="small-note" style="margin-bottom:12px">Masukkan nilai skenario X. Nilai default numerik diisi dari rata-rata data valid, sedangkan kategorikal dari modus data. Tombol simulasi menghitung utilitas dan probabilitas memakai rumus model yang sudah diestimasi.</p><div class="sim-input-grid">${fields}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-primary" onclick="simulatePrediction()">▶ Simulasikan Prediksi</button><button class="btn" onclick="resetSimulationDefaults()">↺ Reset Default</button></div><div id="simulation-output" class="sim-result-card">Belum ada simulasi. Klik tombol simulasi.</div></div>`;
+}
+function buildSimulationX(o){
+ const raw=[1];
+ o.prep.specs.forEach(sp=>{
+   const el=document.querySelector(`.sim-var[data-source="${CSS.escape(sp.source)}"]`); let val=el?el.value:'';
+   if(sp.type==='numeric') raw.push(parseNumber(val)); else raw.push(String(val).trim()===sp.cat?1:0);
+ });
+ return raw.map((v,j)=>j===0?1:(v-o.prep.means[j])/o.prep.stds[j]);
+}
+function simulatePrediction(){
+ if(!lastResults)return; const o=lastResults;
+ try{
+   const x=buildSimulationX(o); if(x.some(v=>!Number.isFinite(v))) throw new Error('Ada nilai numerik yang belum valid.');
+   const beta=o.beta || getBetaFromCoefRows(o); const scores=computeScores(x,beta,o.classes.length,o.classes.indexOf(o.refCat),o.featureNames.length); const probs=softmaxStable(scores); const bestIdx=probs.indexOf(Math.max(...probs));
+   const rows=o.classes.map((c,i)=>`<div class="prob-bar"><div><strong>${escapeHtml(c)}</strong></div><div class="prob-track"><div class="prob-fill" style="width:${(probs[i]*100).toFixed(2)}%"></div></div><div>${(probs[i]*100).toFixed(2)}%</div></div>`).join('');
+   const util=o.classes.map((c,i)=>`<tr><td>${escapeHtml(c)}</td><td>${fmt(scores[i],5)}</td><td>${(probs[i]*100).toFixed(2)}%</td></tr>`).join('');
+   $('simulation-output').innerHTML=`<h3>Hasil Simulasi</h3><div class="alert a-success">Prediksi Y: <strong>${escapeHtml(o.classes[bestIdx])}</strong> dengan probabilitas ${(probs[bestIdx]*100).toFixed(2)}%.</div>${rows}<div class="scroll-x" style="margin-top:10px"><table class="dt"><thead><tr><th>Kategori</th><th>Utilitas V</th><th>Probabilitas</th></tr></thead><tbody>${util}</tbody></table></div>`;
+ }catch(e){$('simulation-output').innerHTML=`<div class="alert a-danger">Gagal simulasi: ${escapeHtml(e.message)}</div>`}
+}
+function getBetaFromCoefRows(o){
+ const refIdx=o.classes.indexOf(o.refCat), nV=o.featureNames.length; const beta=Array((o.classes.length-1)*nV).fill(0);
+ o.coefRows.forEach(r=>{const k=o.classes.indexOf(r.cat), kk=k<refIdx?k:k-1, j=o.featureNames.indexOf(r.var); if(kk>=0&&j>=0)beta[kk*nV+j]=r.coef}); return beta;
+}
+function resetSimulationDefaults(){
+ if(!lastResults)return; const o=lastResults;
+ document.querySelectorAll('.sim-var').forEach(el=>{
+   const src=el.dataset.source; const sp=o.prep.specs.find(s=>s.source===src); const def=defaultRawValueForFeature(o,sp);
+   el.value=sp.type==='numeric'?Number(def).toFixed(6):def;
+ });
+ $('simulation-output').innerHTML='Belum ada simulasi. Klik tombol simulasi.';
+}
+
+
+function makeDefaultRawObject(o){
+ const obj={};
+ [...new Set(o.prep.specs.map(s=>s.source))].forEach(src=>{
+   const sp=o.prep.specs.find(s=>s.source===src);
+   obj[src]=defaultRawValueForFeature(o,sp);
+ });
+ return obj;
+}
+function rawObjectToX(o,obj){
+ const raw=[1];
+ o.prep.specs.forEach(sp=>{
+   const val=obj[sp.source];
+   if(sp.type==='numeric') raw.push(parseNumber(val));
+   else raw.push(String(val).trim()===sp.cat?1:0);
+ });
+ return raw.map((v,j)=>j===0?1:(v-o.prep.means[j])/o.prep.stds[j]);
+}
+function predictFromRawObject(o,obj){
+ const x=rawObjectToX(o,obj);
+ const beta=o.beta || getBetaFromCoefRows(o);
+ const scores=computeScores(x,beta,o.classes.length,o.classes.indexOf(o.refCat),o.featureNames.length);
+ return softmaxStable(scores);
+}
+function numericSources(o){
+ return [...new Set(o.prep.specs.filter(s=>s.type==='numeric').map(s=>s.source))];
+}
+function buildPartialDependenceData(o,src,steps=50){
+ const nums=o.rows.map(r=>parseNumber(r[src])).filter(Number.isFinite);
+ const min=Math.min(...nums), max=Math.max(...nums);
+ const base=makeDefaultRawObject(o);
+ const xs=[], ys=o.classes.map(()=>[]);
+ for(let i=0;i<steps;i++){
+   const val=min+(max-min)*(steps===1?0:i/(steps-1));
+   base[src]=val; xs.push(val);
+   const p=predictFromRawObject(o,base);
+   p.forEach((pv,ci)=>ys[ci].push(pv));
+ }
+ return {xs,ys,min,max};
+}
+function drawLineProbabilityPlot(canvasId,o,src){
+ const canvas=$(canvasId); if(!canvas)return; const {ctx,w,h}=setupCanvas(canvas,420);
+ const m={left:68,right:150,top:54,bottom:70};
+ ctx.clearRect(0,0,w,h); ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+ const d=buildPartialDependenceData(o,src,160); const plotW=w-m.left-m.right, plotH=h-m.top-m.bottom;
+ const palette=['#e53935','#1e88e5','#43a047','#8e24aa','#fb8c00','#00acc1','#6d4c41','#3949ab','#c0ca33'];
+ ctx.fillStyle='#1a1a18'; ctx.font='700 16px system-ui,-apple-system,Segoe UI,sans-serif'; ctx.textAlign='left'; ctx.fillText('Probability terhadap '+src,m.left,24);
+ ctx.fillStyle='#666'; ctx.font='11px system-ui'; ctx.fillText('Variabel lain ditahan pada rata-rata/modus data',m.left,42);
+ ctx.fillStyle='#fbfbfa'; drawRoundRect(ctx,m.left,m.top,plotW,plotH,8); ctx.fill();
+ ctx.font='11px system-ui'; ctx.textAlign='right';
+ for(let t=0;t<=4;t++){
+   const val=t/4, y=m.top+plotH-val*plotH;
+   ctx.strokeStyle=t===0?'#c9c8c0':'#ecebe6'; ctx.lineWidth=t===0?1.2:1;
+   ctx.beginPath(); ctx.moveTo(m.left,y); ctx.lineTo(m.left+plotW,y); ctx.stroke();
+   ctx.fillStyle='#6b6b66'; ctx.fillText(Math.round(val*100)+'%',m.left-10,y+4);
+ }
+ const min=d.min, max=d.max, denom=(max-min)||1;
+ ctx.textAlign='center'; ctx.fillStyle='#6b6b66';
+ for(let t=0;t<=5;t++){
+   const x=m.left+t/5*plotW, val=min+t/5*(max-min);
+   ctx.strokeStyle='#f0efea'; ctx.beginPath(); ctx.moveTo(x,m.top); ctx.lineTo(x,m.top+plotH); ctx.stroke();
+   ctx.fillText(niceNumber(val,2),x,m.top+plotH+20);
+ }
+ ctx.fillStyle='#333'; ctx.font='600 12px system-ui'; ctx.textAlign='center'; ctx.fillText(src,m.left+plotW/2,h-20);
+ ctx.save(); ctx.translate(20,m.top+plotH/2); ctx.rotate(-Math.PI/2); ctx.fillText('Probability',0,0); ctx.restore();
+ d.ys.forEach((arr,ci)=>{
+   ctx.strokeStyle=palette[ci%palette.length]; ctx.lineWidth=3; ctx.lineJoin='round'; ctx.lineCap='round';
+   ctx.beginPath();
+   arr.forEach((pv,i)=>{const x=m.left+(d.xs[i]-min)/denom*plotW; const y=m.top+plotH-pv*plotH; if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y);});
+   ctx.stroke();
+ });
+ const obs=o.rows.map(r=>parseNumber(r[src])).filter(Number.isFinite);
+ ctx.strokeStyle='rgba(0,0,0,.16)'; ctx.lineWidth=1;
+ obs.forEach(v=>{const x=m.left+(v-min)/denom*plotW; ctx.beginPath(); ctx.moveTo(x,m.top+plotH); ctx.lineTo(x,m.top+plotH+5); ctx.stroke();});
+ const lx=m.left+plotW+18; let ly=m.top+4;
+ ctx.font='12px system-ui'; ctx.textAlign='left';
+ o.classes.forEach((c,i)=>{
+   ctx.strokeStyle=palette[i%palette.length]; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(lx,ly+7); ctx.lineTo(lx+20,ly+7); ctx.stroke();
+   ctx.fillStyle='#333'; ctx.fillText(c,lx+28,ly+11); ly+=22;
+ });
+}
+function drawCategoricalProbabilityPlot(canvasId,o,src){
+ const canvas=$(canvasId); if(!canvas)return; const {ctx,w,h}=setupCanvas(canvas,420);
+ const m={left:68,right:150,top:54,bottom:88};
+ ctx.clearRect(0,0,w,h); ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+ ctx.fillStyle='#1a1a18'; ctx.font='700 16px system-ui'; ctx.textAlign='left'; ctx.fillText('Probability terhadap '+src,m.left,24);
+ ctx.fillStyle='#666'; ctx.font='11px system-ui'; ctx.fillText('Perbandingan probabilitas untuk setiap kategori X',m.left,42);
+ const cats=uniqueValues(o.rows,src); const base=makeDefaultRawObject(o); const vals=cats.map(cat=>{base[src]=cat; return predictFromRawObject(o,base)});
+ const plotW=w-m.left-m.right, plotH=h-m.top-m.bottom, groupW=plotW/Math.max(1,cats.length), barW=Math.min(28, groupW/(o.classes.length+1)); const palette=['#e53935','#1e88e5','#43a047','#8e24aa','#fb8c00','#00acc1','#6d4c41'];
+ ctx.fillStyle='#fbfbfa'; drawRoundRect(ctx,m.left,m.top,plotW,plotH,8); ctx.fill();
+ ctx.font='11px system-ui'; ctx.textAlign='right';
+ for(let t=0;t<=4;t++){const val=t/4,y=m.top+plotH-val*plotH; ctx.strokeStyle=t===0?'#c9c8c0':'#ecebe6';ctx.beginPath();ctx.moveTo(m.left,y);ctx.lineTo(m.left+plotW,y);ctx.stroke();ctx.fillStyle='#6b6b66';ctx.fillText(Math.round(val*100)+'%',m.left-10,y+4)}
+ vals.forEach((arr,gi)=>{
+   const groupCenter=m.left+gi*groupW+groupW/2;
+   arr.forEach((v,ci)=>{const x=groupCenter-(o.classes.length*barW)/2+ci*barW; const bh=v*plotH,y=m.top+plotH-bh; ctx.fillStyle=palette[ci%palette.length]; drawRoundRect(ctx,x,y,barW*.78,bh,3); ctx.fill();});
+   ctx.fillStyle='#333';ctx.textAlign='center';ctx.font='10px system-ui';ctx.save();ctx.translate(groupCenter,m.top+plotH+18);ctx.rotate(-Math.PI/7);ctx.fillText(cats[gi].slice(0,28),0,0);ctx.restore();
+ });
+ ctx.fillStyle='#333'; ctx.font='600 12px system-ui'; ctx.textAlign='center'; ctx.fillText(src,m.left+plotW/2,h-20);
+ ctx.save(); ctx.translate(20,m.top+plotH/2); ctx.rotate(-Math.PI/2); ctx.fillText('Probability',0,0); ctx.restore();
+ const lx=m.left+plotW+18; let ly=m.top+4; ctx.font='12px system-ui'; ctx.textAlign='left';
+ o.classes.forEach((c,i)=>{ctx.fillStyle=palette[i%palette.length]; drawRoundRect(ctx,lx,ly,18,10,3); ctx.fill(); ctx.fillStyle='#333'; ctx.fillText(c,lx+26,ly+10); ly+=22;});
+}
+function renderVisualTab(o){
+ const numeric=numericSources(o);
+ const categorical=[...new Set(o.prep.specs.filter(s=>s.type==='dummy').map(s=>s.source))];
+ const pdCards=[
+   ...numeric.map((src,i)=>'<div class="plot-card"><canvas id="plot-pd-'+i+'"></canvas><div class="plot-caption">Kurva probabilitas prediksi ketika <strong>'+escapeHtml(src)+'</strong> dinaikkan dari nilai minimum sampai maksimum.</div><button class="btn btn-sm" onclick="downloadCanvasPNG(\'plot-pd-'+i+'\',\'plot_probability_'+src.replace(/[^a-z0-9]+/gi,'_')+'.png\')">⬇ PNG</button></div>'),
+   ...categorical.map((src,i)=>'<div class="plot-card"><canvas id="plot-cat-'+i+'"></canvas><div class="plot-caption">Probabilitas prediksi untuk setiap kategori pada <strong>'+escapeHtml(src)+'</strong>.</div><button class="btn btn-sm" onclick="downloadCanvasPNG(\'plot-cat-'+i+'\',\'plot_probability_'+src.replace(/[^a-z0-9]+/gi,'_')+'.png\')">⬇ PNG</button></div>')
+ ].join('');
+ $('visual-content').innerHTML='<div class="alert a-info">Plot yang dihasilkan menggunakan canvas high-DPI, kurva 160 titik, label axis yang jelas, dan dapat diunduh.</div><div class="section-title">Plot Probability vs Nilai X</div><div class="plot-grid">'+(pdCards || '<div class="alert a-warn">Tidak ada variabel valid untuk diplot.</div>')+'</div><div class="section-title">Visualisasi Diagnostik Model</div><div class="plot-grid"><div class="plot-card"><canvas id="v-plot-actual"></canvas><button class="btn btn-sm" onclick="downloadCanvasPNG(\'v-plot-actual\',\'plot_distribusi_aktual.png\')">⬇ PNG</button></div><div class="plot-card"><canvas id="v-plot-pred"></canvas><button class="btn btn-sm" onclick="downloadCanvasPNG(\'v-plot-pred\',\'plot_distribusi_prediksi.png\')">⬇ PNG</button></div><div class="plot-card"><canvas id="v-plot-coef"></canvas><button class="btn btn-sm" onclick="downloadCanvasPNG(\'v-plot-coef\',\'plot_koefisien.png\')">⬇ PNG</button></div><div class="plot-card"><canvas id="v-plot-prob"></canvas><button class="btn btn-sm" onclick="downloadCanvasPNG(\'v-plot-prob\',\'plot_probabilitas_prediksi.png\')">⬇ PNG</button></div></div>';
+ setTimeout(()=>{
+   numeric.forEach((src,i)=>drawLineProbabilityPlot('plot-pd-'+i,o,src));
+   categorical.forEach((src,i)=>drawCategoricalProbabilityPlot('plot-cat-'+i,o,src));
+   drawBarChart('v-plot-actual',o.classes,o.classes.map(c=>o.rows.filter(r=>String(r[o.yCol]).trim()===c).length),'Distribusi Kelas Aktual','Jumlah Observasi');
+   drawBarChart('v-plot-pred',o.classes,o.classes.map(c=>o.predicted.filter(p=>p===c).length),'Distribusi Kelas Prediksi','Jumlah Observasi');
+   drawCoefficientPlot('v-plot-coef',o); drawGroupedProbChart('v-plot-prob',o);
+ },80);
+}
+function renderSimulationTab(o){
+ $('simulation-content').innerHTML=renderSimulation(o);
+}
+
+
+function advancedOptionsEnabled(o){
+ const adv=o.settings?.advanced||{}; return !!(adv.elasticity||adv.sensitivity||adv.vot);
+}
+function getOriginalScaleCoef(o, cat, varName){
+ const rows=convertedCoefRowsOriginalScale(o);
+ const hit=rows.find(r=>r.cat===cat && r.var===varName);
+ return hit?hit.coef:NaN;
+}
+function computeArcElasticity(o,pct=1){
+ const base=makeDefaultRawObject(o);
+ const p0=predictFromRawObject(o,base);
+ const rows=[];
+ numericSources(o).forEach(src=>{
+   const x0=parseNumber(base[src]);
+   if(!Number.isFinite(x0) || x0===0) return;
+   const x1=x0*(1+pct/100);
+   const obj={...base,[src]:x1};
+   const p1=predictFromRawObject(o,obj);
+   o.classes.forEach((c,i)=>{
+     const e=((p1[i]-p0[i])/Math.max(p0[i],1e-12))/(pct/100);
+     rows.push({var:src,cat:c,baseX:x0,newX:x1,p0:p0[i],p1:p1[i],elasticity:e});
+   });
+ });
+ return rows;
+}
+function computeSensitivityScenario(o,pct=10){
+ const base=makeDefaultRawObject(o); const p0=predictFromRawObject(o,base); const rows=[];
+ numericSources(o).forEach(src=>{
+   const x0=parseNumber(base[src]); if(!Number.isFinite(x0)) return;
+   const x1=x0*(1+pct/100); const p1=predictFromRawObject(o,{...base,[src]:x1});
+   o.classes.forEach((c,i)=>rows.push({var:src,cat:c,baseX:x0,newX:x1,p0:p0[i],p1:p1[i],delta:p1[i]-p0[i],relDelta:(p1[i]-p0[i])/Math.max(p0[i],1e-12)}));
+ });
+ return rows;
+}
+function computeVOT(o,timeVar,costVar){
+ if(!timeVar||!costVar||timeVar===costVar) return [];
+ const rows=[];
+ o.classes.forEach(c=>{
+   if(c===o.refCat) return;
+   const bTime=getOriginalScaleCoef(o,c,timeVar);
+   const bCost=getOriginalScaleCoef(o,c,costVar);
+   if(Number.isFinite(bTime)&&Number.isFinite(bCost)&&bCost!==0){
+     rows.push({cat:c,timeVar,costVar,bTime,bCost,vot:-bTime/bCost});
+   }
+ });
+ return rows;
+}
+function drawSensitivityPlot(canvasId,o,rows){
+ const canvas=$(canvasId); if(!canvas||!rows.length)return;
+ const top=rows.slice().sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)).slice(0,18);
+ const dynamicH=Math.max(480, top.length*34+136);
+ const {ctx,w,h}=setupCanvas(canvas,dynamicH);
+ const left=clamp(Math.round(w*0.38),230,380);
+ const m={left:left,right:95,top:76,bottom:52}; const plotW=w-m.left-m.right, plotH=h-m.top-m.bottom;
+ ctx.clearRect(0,0,w,h); ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+ ctx.fillStyle='#1a1a18'; ctx.font='800 17px system-ui'; ctx.textAlign='left'; ctx.fillText('Sensitivity Scenario: Δ Probability',m.left,26);
+ ctx.fillStyle='#666'; ctx.font='12px system-ui'; ctx.fillText('Perubahan probabilitas setelah skenario diterapkan.',m.left,47);
+ const maxAbs=Math.max(...top.map(r=>Math.abs(r.delta)),1e-9); const mid=m.left+plotW/2; const rowH=plotH/top.length;
+ ctx.fillStyle='#fbfbfa'; drawRoundRect(ctx,m.left,m.top,plotW,plotH,10); ctx.fill();
+ ctx.font='10px system-ui'; ctx.textAlign='center';
+ for(let t=-2;t<=2;t++){
+   const x=mid+(t/2)*(plotW/2);
+   ctx.strokeStyle=t===0?'#bdbbb2':'#ecebe6'; ctx.lineWidth=t===0?1.25:1;
+   ctx.beginPath();ctx.moveTo(x,m.top);ctx.lineTo(x,m.top+plotH);ctx.stroke();
+   ctx.fillStyle='#777'; ctx.fillText((t*maxAbs/2*100).toFixed(1)+' pp',x,m.top+plotH+18);
+ }
+ top.forEach((r,i)=>{
+   const y=m.top+i*rowH+rowH*.20, bh=Math.max(6,Math.min(18,rowH*.55));
+   const bw=Math.abs(r.delta)/maxAbs*(plotW/2-28);
+   ctx.fillStyle='#555'; ctx.font='11px system-ui'; ctx.textAlign='right';
+   wrapText(ctx,`${r.var} → ${r.cat}`,m.left-10,y+bh*.25,m.left-25,12,2,'right');
+   ctx.fillStyle=r.delta>=0?'#16a34a':'#dc2626';
+   if(r.delta>=0){drawRoundRect(ctx,mid,y,bw,bh,5)}else{drawRoundRect(ctx,mid-bw,y,bw,bh,5)}
+   ctx.fill();
+   ctx.fillStyle='#222'; ctx.font='10px system-ui'; ctx.textAlign=r.delta>=0?'left':'right';
+   const label=(r.delta*100).toFixed(2)+' pp';
+   const tx=r.delta>=0?Math.min(mid+bw+6,w-12):Math.max(mid-bw-6,12);
+   ctx.fillText(label,tx,y+bh*.72);
+ });
+}
+function exportAdvancedCSV(){
+ if(!lastResults)return; const o=lastResults; const adv=o.settings.advanced||{}; const lines=[];
+ if(adv.elasticity){ lines.push('TYPE,Variable,Class,BaseX,NewX,P0,P1,Elasticity'); computeArcElasticity(o,1).forEach(r=>lines.push(['Elasticity',r.var,r.cat,r.baseX,r.newX,r.p0,r.p1,r.elasticity].join(','))); }
+ if(adv.sensitivity){ lines.push('TYPE,Variable,Class,BaseX,NewX,P0,P1,Delta,RelativeDelta'); computeSensitivityScenario(o,adv.sensitivityPct||10).forEach(r=>lines.push(['Sensitivity',r.var,r.cat,r.baseX,r.newX,r.p0,r.p1,r.delta,r.relDelta].join(','))); }
+ if(adv.vot){ lines.push('TYPE,Class,TimeVar,CostVar,BetaTime,BetaCost,VOT'); computeVOT(o,adv.timeVar,adv.costVar).forEach(r=>lines.push(['VOT',r.cat,r.timeVar,r.costVar,r.bTime,r.bCost,r.vot].join(','))); }
+ downloadBlob(lines.join('\n'),'analisis_lanjutan_elasticity_sensitivity_vot.csv','text/csv;charset=utf-8');
+}
+function renderAdvancedTab(o){
+ const adv=o.settings.advanced||{};
+ if(!advancedOptionsEnabled(o)){
+   $('advanced-content').innerHTML='<div class="alert a-info">Analisis lanjutan belum diaktifkan. Centang opsi <strong>Elasticity</strong>, <strong>Sensitivity Scenario</strong>, atau <strong>VOT</strong> pada tab Konfigurasi, lalu jalankan ulang analisis.</div>';
+   return;
+ }
+ const pct=Number.isFinite(+adv.sensitivityPct)?+adv.sensitivityPct:10;
+ let html='<div class="alert a-success">Analisis lanjutan aktif. Hasil dihitung memakai probabilitas prediksi dari model terakhir. Untuk model z-score, perhitungan tetap memakai nilai asli karena fungsi prediksi otomatis mengubah nilai ke z-score di belakang layar.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn" onclick="exportAdvancedCSV()">⬇ Export Analisis Lanjutan CSV</button></div>';
+ if(adv.elasticity){
+   const el=computeArcElasticity(o,1);
+   const avgAbs=el.length?el.reduce((s,r)=>s+Math.abs(r.elasticity),0)/el.length:0;
+   html+='<div class="section-title">Elasticity</div><div class="kpi-row"><div class="kpi-card"><div class="big">'+fmt(avgAbs,3)+'</div><div class="lbl">Rata-rata |Elasticity|</div></div><div class="kpi-card"><div class="big">1%</div><div class="lbl">Perubahan variabel numerik</div></div></div>';
+   html+='<div class="card" style="padding:0"><div class="scroll-x"><table class="dt"><thead><tr><th>Variabel</th><th>Kategori Y</th><th>X Awal</th><th>X +1%</th><th>P Awal</th><th>P Baru</th><th>Elasticity</th><th>Interpretasi</th></tr></thead><tbody>'+el.map(r=>{const interp=Math.abs(r.elasticity)>1?'Elastic':'Inelastic';return `<tr><td><strong>${escapeHtml(r.var)}</strong></td><td>${escapeHtml(r.cat)}</td><td>${niceNumber(r.baseX,3)}</td><td>${niceNumber(r.newX,3)}</td><td>${(r.p0*100).toFixed(2)}%</td><td>${(r.p1*100).toFixed(2)}%</td><td style="font-weight:800;color:${r.elasticity>=0?'#166534':'#991b1b'}">${fmt(r.elasticity,4)}</td><td>${interp}</td></tr>`}).join('')+'</tbody></table></div></div>';
+ }
+ if(adv.sensitivity){
+   const sen=computeSensitivityScenario(o,pct);
+   html+='<div class="section-title">Sensitivity Scenario</div><div class="card"><div class="grid-3"><div class="field"><label>Persentase skenario saat running</label><input value="'+pct+'%" readonly></div><div class="field"><label>Jumlah skenario variabel</label><input value="'+numericSources(o).length+' variabel numerik" readonly></div><div class="field"><label>Basis input</label><input value="Rata-rata/modus data" readonly></div></div><canvas id="adv-sens-plot" style="display:block;width:100%;height:430px;margin-top:12px;border:1px solid #eee;border-radius:12px;background:#fff"></canvas></div>';
+   html+='<div class="card" style="padding:0"><div class="scroll-x"><table class="dt"><thead><tr><th>Variabel Skenario</th><th>Kategori Y</th><th>P Awal</th><th>P Setelah Skenario</th><th>Δ Probability</th><th>Δ Relatif</th></tr></thead><tbody>'+sen.map(r=>`<tr><td><strong>${escapeHtml(r.var)}</strong> +${pct}%</td><td>${escapeHtml(r.cat)}</td><td>${(r.p0*100).toFixed(2)}%</td><td>${(r.p1*100).toFixed(2)}%</td><td style="font-weight:800;color:${r.delta>=0?'#166534':'#991b1b'}">${(r.delta*100).toFixed(3)} pp</td><td>${(r.relDelta*100).toFixed(2)}%</td></tr>`).join('')+'</tbody></table></div></div>';
+ }
+ if(adv.vot){
+   const vot=computeVOT(o,adv.timeVar,adv.costVar);
+   html+='<div class="section-title">Value of Time (VOT)</div><div class="alert a-warn">VOT dihitung dari koefisien skala asli/non-z: <strong>VOT = -β waktu / β biaya</strong>. Satuan mengikuti input data: jika waktu dalam menit dan biaya dalam rupiah, maka VOT = rupiah per menit.</div>';
+   if(!vot.length){ html+='<div class="alert a-danger">VOT tidak dapat dihitung. Pastikan variabel waktu dan biaya berbeda, numerik, serta koefisien biaya tidak nol.</div>'; }
+   else{ html+='<div class="card" style="padding:0"><div class="scroll-x"><table class="dt"><thead><tr><th>Kategori vs '+escapeHtml(o.refCat)+'</th><th>Variabel Waktu</th><th>β Waktu</th><th>Variabel Biaya</th><th>β Biaya</th><th>VOT</th><th>VOT per jam</th></tr></thead><tbody>'+vot.map(r=>`<tr><td><span class="badge b-blue">${escapeHtml(r.cat)}</span></td><td>${escapeHtml(r.timeVar)}</td><td>${fmt(r.bTime,8)}</td><td>${escapeHtml(r.costVar)}</td><td>${fmt(r.bCost,8)}</td><td style="font-weight:800">${niceNumber(r.vot,4)}</td><td style="font-weight:800">${niceNumber(r.vot*60,4)}</td></tr>`).join('')+'</tbody></table></div></div>'; }
+ }
+ $('advanced-content').innerHTML=html;
+ if(adv.sensitivity){setTimeout(()=>drawSensitivityPlot('adv-sens-plot',o,computeSensitivityScenario(o,pct)),50)}
+}
+
+function renderResults(o){
+ lastResults=o; const idCol=$('conf-id').value; const getID=(row,i)=>idCol&&idCol!=='(otomatis)'?row[idCol]:i+1;
+ const warnHTML=o.warnings.length?`<div class="alert a-warn">${o.warnings.map(w=>'⚠ '+w).join('\n')}</div>`:'';
+ const html=`${warnHTML}<div class="alert a-success">✓ Analisis selesai dalam <strong>${o.iter}</strong> iterasi. Observasi valid: <strong>${o.n}</strong>. Parameter: <strong>${o.k}</strong>. Y: <strong>${escapeHtml(o.yCol)}</strong>. X terpilih: <strong>${o.vars.length}</strong>.</div>
+ <div class="card"><h3>Ringkasan Pengaturan</h3><div class="grid-3 small-note">
+ <div><strong>Standardisasi:</strong> ${escapeHtml(o.settings.scaleMode)}</div><div><strong>Regularisasi:</strong> ${escapeHtml(o.settings.reg)} ${o.settings.lambda?`(λ=${o.settings.lambda})`:''}</div><div><strong>Covariance:</strong> ${escapeHtml(o.settings.covMethod)}</div>
+ <div><strong>Optimizer:</strong> ${escapeHtml(o.settings.optMethod)}</div><div><strong>LogLik:</strong> ${fmt(-o.nll,4)}</div><div><strong>Penalized LogLik:</strong> ${fmt(-o.nllPen,4)}</div>
+ </div></div>
+ <div class="section-title">Goodness-of-Fit</div><div class="metric-grid"><div class="metric"><div class="metric-val">${(o.accuracy*100).toFixed(1)}%</div><div class="metric-lbl">Akurasi Prediksi</div></div><div class="metric"><div class="metric-val">${fmt(o.McFaddenR2,3)}</div><div class="metric-lbl">McFadden Pseudo-R²</div></div><div class="metric"><div class="metric-val">${fmt(o.AIC,1)}</div><div class="metric-lbl">AIC</div></div><div class="metric"><div class="metric-val">${fmt(o.BIC,1)}</div><div class="metric-lbl">BIC</div></div><div class="metric"><div class="metric-val">${fmt(o.chiSqLR,2)}</div><div class="metric-lbl">LR Chi-square</div></div><div class="metric"><div class="metric-val">${fmtP(o.pChiSq)}</div><div class="metric-lbl">p-value LR test</div></div></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="exportResultsCSV()">⬇ Export Koefisien CSV</button><button class="btn" onclick="exportOriginalScaleCSV()">⬇ Export Koefisien Non-Z CSV</button></div>
+ <div class="section-title">Rumus Utilitas Tiap Kategori — Model Estimasi</div><div class="card" style="background:#f5f4f0"><h3>${o.settings.scaleMode==='zscore'?'Rumus berbasis Z-score':'Rumus berbasis nilai asli'}</h3><p class="small-note" style="margin-bottom:10px">${o.settings.scaleMode==='zscore'?'Koefisien berikut adalah hasil estimasi pada variabel numerik yang sudah distandardisasi. Untuk menghitung utilitas, nilai numerik harus diubah dahulu menjadi z-score.':'Koefisien berikut langsung menggunakan nilai asli karena standardisasi tidak digunakan.'}</p>${utilityFormulaHTML(o.classes,o.refCat,o.featureNames,o.coefRows)}</div>
+ ${o.settings.scaleMode==='zscore'?`<div class="section-title">Rumus Utilitas Non-Z-Score — Siap Dipakai di Software Lain</div><div class="card" style="background:#f0fdf4;border-color:#bbf7d0"><h3>Rumus hasil konversi ke nilai asli</h3><p class="small-note" style="margin-bottom:10px">Gunakan rumus ini jika software lain tidak memiliki tahap preprocessing z-score. Variabel numerik dapat langsung dimasukkan dalam satuan asli. Intercept sudah otomatis dikoreksi dengan mean dan standard deviation data training.</p><div class="formula-box">β′ᵢ = βᵢ / SDᵢ &nbsp;&nbsp; dan &nbsp;&nbsp; β′₀ = β₀ − Σ(βᵢ × Meanᵢ / SDᵢ)</div>${utilityFormulaOriginalScaleHTML(o)}</div><div class="section-title">Statistik Standardisasi dan Tabel Konversi Koefisien</div><div class="card"><h3>Mean dan SD yang digunakan</h3>${standardizationStatsHTML(o)}<h3 style="margin-top:16px">Tabel koefisien konversi non-z-score</h3>${convertedCoefTableHTML(o)}</div>`:''}
+ <div class="section-title">Koefisien Model (Kategori Referensi: ${escapeHtml(o.refCat)})</div><p class="muted" style="margin-bottom:8px">Sig: *** p&lt;0.001, ** p&lt;0.01, * p&lt;0.05, . p&lt;0.1, ns tidak signifikan</p>
+ <div class="card" style="padding:0"><div class="scroll-x"><table class="dt"><thead><tr><th>Kategori vs ${escapeHtml(o.refCat)}</th><th>Variabel</th><th>Koefisien β</th><th>Std. Error</th><th>z-value</th><th>p-value</th><th>Sig.</th><th>Exp(β)/OR</th></tr></thead><tbody>${o.coefRows.map(r=>`<tr><td><span class="badge b-blue">${escapeHtml(r.cat)}</span></td><td style="font-weight:700">${escapeHtml(r.var)}</td><td>${fmt(r.coef)}</td><td>${fmt(r.se)}</td><td>${fmt(r.z,3)}</td><td class="${r.p<0.05?'sig':'nsig'}">${fmtP(r.p)}</td><td class="${r.p<0.05?'sig':'nsig'}">${star(r.p)}</td><td>${fmt(r.or,4)}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="section-title">Probabilitas Prediksi Per Observasi</div><div class="card" style="padding:0"><div class="scroll-x"><table class="dt"><thead><tr><th>ID</th><th>Aktual</th><th>Prediksi</th>${o.classes.map(c=>`<th>P(${escapeHtml(c)})</th>`).join('')}<th>Benar?</th></tr></thead><tbody>${o.probs.map((p,i)=>{const actual=String(o.rows[i][o.yCol]).trim(),ok=o.predicted[i]===actual;return`<tr><td>${escapeHtml(getID(o.rows[i],i))}</td><td>${escapeHtml(actual)}</td><td><span class="badge ${ok?'b-green':'b-amber'}">${escapeHtml(o.predicted[i])}</span></td>${p.map(pi=>`<td>${(pi*100).toFixed(1)}%</td>`).join('')}<td style="font-weight:800;color:${ok?'#166534':'#92400e'}">${ok?'✓':'✗'}</td></tr>`}).join('')}</tbody></table></div></div>
+ <div class="section-title">Confusion Matrix</div><div class="card" style="padding:0"><div class="scroll-x"><table class="dt"><thead><tr><th>Aktual \\ Prediksi</th>${o.classes.map(c=>`<th style="text-align:center">${escapeHtml(c)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${o.classes.map(act=>`<tr><td style="font-weight:700">${escapeHtml(act)}</td>${o.classes.map(pred=>`<td style="text-align:center;${act===pred?'background:#dbeafe;font-weight:800;color:#1e3a8a':''}">${o.cm[act][pred]}</td>`).join('')}<td style="font-weight:700">${o.classes.reduce((s,c)=>s+o.cm[act][c],0)}</td></tr>`).join('')}<tr style="font-weight:700;background:#f5f4f0"><td>Total</td>${o.classes.map(pred=>`<td style="text-align:center">${o.classes.reduce((s,a)=>s+o.cm[a][pred],0)}</td>`).join('')}<td>${o.rows.length}</td></tr></tbody></table></div></div>
+ <div class="alert a-info" style="margin-top:1rem">Visualisasi probability terhadap nilai X tersedia pada tab <strong>📈 Visualisasi</strong>, sedangkan kalkulator prediksi tersedia pada tab <strong>🧪 Simulasi</strong>.</div>
+ <div class="card" style="margin-top:1.5rem;background:#f5f4f0;border-left:3px solid #1a1a18"><h3>Interpretasi Otomatis</h3><ul style="font-size:13px;color:#444;margin-top:8px;padding-left:1.2rem;line-height:2"><li><strong>Kategori referensi:</strong> ${escapeHtml(o.refCat)}. Semua koefisien dibaca relatif terhadap kategori ini.</li><li><strong>β positif</strong> meningkatkan log-odds memilih kategori tersebut dibanding ${escapeHtml(o.refCat)}; <strong>β negatif</strong> menurunkan log-odds.</li><li><strong>Odds Ratio (Exp β) &gt; 1</strong> meningkatkan kemungkinan relatif; <strong>Exp β &lt; 1</strong> menurunkan kemungkinan relatif.</li><li><strong>McFadden R² = ${fmt(o.McFaddenR2,3)}</strong>. Nilai terlalu tinggi perlu dicurigai sebagai perfect separation/overfitting.</li><li><strong>LR Chi-square = ${fmt(o.chiSqLR,2)}</strong> (df=${o.df}, p=${fmtP(o.pChiSq)}) membandingkan model dengan prediktor terhadap model null.</li><li>Kolom kategorikal X otomatis diubah menjadi dummy variable. Dummy yang muncul dibandingkan dengan kategori referensi dummy yang tidak ditampilkan.</li></ul></div>`;
+ $('results-content').innerHTML=html;
+ setTimeout(()=>{ renderVisualTab(o); renderSimulationTab(o); renderAdvancedTab(o); },80);
+}
+window.addEventListener('resize',()=>{if(lastResults){renderVisualTab(lastResults)}});
+renderTable();refreshConfig();
+</script>
+</body>
+</html>
