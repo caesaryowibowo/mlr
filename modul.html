@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Modul Panduan — Regresi Logistik Multinomial</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#faf9f6;--bg2:#f2f0eb;--bg3:#e8e5de;
+  --ink:#1c1b17;--ink2:#4a4840;--ink3:#7a7670;
+  --accent:#1e4d8c;--accent2:#2d6bc4;--accl:#ddeaf8;
+  --gold:#8c5a00;--goldb:#fdf4e3;
+  --green:#1a5c35;--greenb:#e6f5ec;
+  --red:#8c1f1f;--redb:#fdeaea;
+  --border:#d9d5cc;--border2:#c8c3b8;
+  --mono:'IBM Plex Mono',monospace;
+  --sans:'Manrope',sans-serif;
+  --serif:'Lora',serif;
+  --r:10px;--r2:16px;
+}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.7;font-size:15px}
+
+/* HERO */
+.hero{background:var(--ink);color:#f0eeea;padding:3.5rem 2rem 3rem;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.015) 0,rgba(255,255,255,.015) 1px,transparent 1px,transparent 12px)}
+.hero-inner{max-width:860px;margin:0 auto;position:relative}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:5px 14px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:1.5rem;color:#b0acA0}
+.hero h1{font-family:var(--serif);font-size:clamp(26px,4vw,42px);font-weight:600;line-height:1.2;margin-bottom:1rem}
+.hero h1 em{font-style:italic;color:#9ec5f5}
+.hero p{font-size:16px;color:#a8a49c;max-width:600px;line-height:1.8}
+.hero-meta{display:flex;gap:2rem;margin-top:2rem;flex-wrap:wrap}
+.hero-meta-item{font-size:12px;color:#6e6a62;display:flex;align-items:center;gap:6px}
+.hero-meta-item strong{color:#c0bcb4;font-weight:600}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:240px 1fr;max-width:1180px;margin:0 auto;gap:0;min-height:calc(100vh - 200px)}
+.sidebar{padding:2rem 1.5rem;border-right:1px solid var(--border);position:sticky;top:0;height:100vh;overflow-y:auto}
+.main{padding:3rem 3.5rem;min-width:0}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.sidebar{display:none}.main{padding:2rem 1.5rem}}
+
+/* NAV */
+.nav-section{margin-bottom:1.5rem}
+.nav-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:.5rem;padding-left:4px}
+.nav-link{display:block;padding:5px 10px;border-radius:6px;font-size:13px;color:var(--ink2);text-decoration:none;cursor:pointer;transition:all .15s;border-left:2px solid transparent}
+.nav-link:hover{background:var(--bg2);color:var(--ink)}
+.nav-link.active{background:var(--accl);color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.nav-sub{padding-left:14px;margin-top:2px}
+
+/* TYPOGRAPHY */
+h2.section-heading{font-family:var(--serif);font-size:28px;font-weight:600;color:var(--ink);margin-bottom:.5rem;line-height:1.25;scroll-margin-top:2rem}
+h3.sub-heading{font-size:16px;font-weight:700;color:var(--ink);margin:2rem 0 .75rem;display:flex;align-items:center;gap:8px}
+h4.minor-heading{font-size:14px;font-weight:700;color:var(--ink2);margin:1.5rem 0 .5rem;text-transform:uppercase;letter-spacing:.04em}
+.lead{font-size:16px;color:var(--ink2);line-height:1.8;margin-bottom:2rem;border-bottom:1px solid var(--border);padding-bottom:2rem}
+p{margin-bottom:1rem;color:var(--ink2)}
+strong{font-weight:700;color:var(--ink)}
+em.term{font-style:italic;color:var(--accent);font-weight:600}
+
+/* SECTIONS */
+.doc-section{margin-bottom:4rem;padding-bottom:4rem;border-bottom:1px solid var(--border)}
+.doc-section:last-child{border-bottom:none}
+
+/* CARDS */
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--r2);padding:1.25rem 1.5rem;margin-bottom:1rem}
+.card-accent{border-left:3px solid var(--accent)}
+.card-gold{border-left:3px solid #c8860a;background:var(--goldb)}
+.card-green{border-left:3px solid #27a05c;background:var(--greenb)}
+.card-red{border-left:3px solid #c0392b;background:var(--redb)}
+
+/* FORMULA */
+.formula{background:var(--ink);color:#e8f4fc;font-family:var(--mono);font-size:13.5px;border-radius:var(--r);padding:1rem 1.25rem;margin:1rem 0;line-height:2;overflow-x:auto;white-space:normal}
+.formula .comment{color:#6a8fa8;font-size:12px}
+.formula .hi{color:#9ec5f5;font-weight:500}
+.formula .val{color:#c3e88d}
+.formula .op{color:#f78c6c}
+.f-inline{font-family:var(--mono);font-size:13px;background:var(--bg2);padding:2px 7px;border-radius:5px;color:var(--accent);border:1px solid var(--border)}
+
+/* TABLE */
+.dt-wrap{overflow-x:auto;margin:1rem 0}
+table.doc-table{width:100%;border-collapse:collapse;font-size:13px}
+table.doc-table th{background:var(--ink);color:#e8e5de;padding:9px 14px;text-align:left;font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+table.doc-table td{padding:9px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+table.doc-table tr:hover td{background:var(--bg2)}
+table.doc-table td:first-child{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:500;white-space:nowrap}
+
+/* BADGE */
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em}
+.b-blue{background:var(--accl);color:var(--accent)}
+.b-gold{background:#fde8a8;color:#7a4f00}
+.b-green{background:#ceeedd;color:var(--green)}
+.b-red{background:#fdd;color:var(--red)}
+.b-gray{background:var(--bg3);color:var(--ink2)}
+
+/* STEPS */
+.step-list{counter-reset:steps;list-style:none;padding:0}
+.step-list li{counter-increment:steps;display:flex;gap:1rem;margin-bottom:1.25rem;align-items:flex-start}
+.step-list li::before{content:counter(steps);min-width:28px;height:28px;background:var(--accent);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;margin-top:2px}
+
+/* ALERT */
+.alert{border-radius:var(--r);padding:.875rem 1.1rem;margin:1rem 0;font-size:13.5px;line-height:1.7;border:1px solid}
+.a-info{background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a}
+.a-warn{background:#fffbeb;border-color:#fde68a;color:#78350f}
+.a-tip{background:var(--greenb);border-color:#86efac;color:#14532d}
+.a-caution{background:var(--redb);border-color:#fca5a5;color:var(--red)}
+.alert-icon{font-size:16px;margin-right:6px}
+
+/* GRID */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1rem 0}
+@media(max-width:700px){.grid2,.grid3{grid-template-columns:1fr}}
+
+/* OPTION BOX */
+.opt-box{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:1rem;height:100%}
+.opt-box .opt-title{font-weight:700;font-size:13.5px;margin-bottom:.4rem;display:flex;align-items:center;gap:7px}
+.opt-box p{font-size:13px;color:var(--ink2);margin:0}
+.opt-tag{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 7px;border-radius:4px;background:var(--accl);color:var(--accent)}
+
+/* FLOWCHART */
+.flow-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:1rem 0}
+.flow-box{background:#fff;border:1px solid var(--border2);border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}
+.flow-box.active{background:var(--ink);color:#fff}
+.flow-arrow{color:var(--ink3);font-size:18px}
+
+/* METRIC DEMO */
+.metric-row{display:flex;flex-wrap:wrap;gap:12px;margin:1rem 0}
+.metric-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:12px 16px;flex:1;min-width:140px;text-align:center}
+.metric-val{font-size:22px;font-weight:800;color:var(--ink)}
+.metric-lbl{font-size:11px;color:var(--ink3);margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+
+/* INTERACTIVE TABS */
+.tab-bar{display:flex;gap:4px;border-bottom:2px solid var(--border);margin-bottom:1.5rem}
+.itab{padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:none;color:var(--ink3);border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;transition:all .15s}
+.itab:hover{background:var(--bg2)}
+.itab.on{color:var(--accent);border-bottom-color:var(--accent);background:var(--accl)}
+.iview{display:none}.iview.on{display:block}
+
+/* PROGRESS BAR */
+.prog{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px}
+.prog-bar{flex:1;background:var(--bg3);border-radius:999px;height:12px;overflow:hidden}
+.prog-fill{height:100%;border-radius:999px;background:var(--accent)}
+
+/* TOOLTIP STYLE */
+abbr{text-decoration:underline dotted var(--ink3);cursor:help}
+
+/* BACK TO TOP */
+.toc-progress{position:fixed;top:0;left:0;width:0%;height:3px;background:var(--accent);z-index:999;transition:width .1s}
+
+/* LEVEL LEGEND */
+.level-bar{display:flex;gap:0;border-radius:6px;overflow:hidden;margin:.5rem 0 .25rem;height:8px;flex:1}
+.level-bar span{flex:1;background:var(--bg3)}
+.level-bar span.on{background:var(--accent)}
+
+/* DECORATIVE */
+.section-num{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--ink3);letter-spacing:.06em;margin-bottom:.35rem;display:block}
+.divider{height:1px;background:var(--border);margin:2.5rem 0}
+.callout{border:1px solid var(--border);border-radius:var(--r2);padding:1.5rem;background:#fff;margin:1.5rem 0;position:relative}
+.callout::before{content:attr(data-label);position:absolute;top:-10px;left:16px;background:var(--ink);color:#fff;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 10px;border-radius:999px}
+
+/* COPY BUTTON */
+.code-wrap{position:relative}
+.copy-btn{position:absolute;top:8px;right:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#aaa;font-size:11px;padding:3px 9px;border-radius:5px;cursor:pointer;font-family:var(--mono)}
+.copy-btn:hover{background:rgba(255,255,255,.2);color:#fff}
+
+/* INTERPRETASI EXAMPLE */
+.result-row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:7px;font-size:13px;margin:4px 0}
+.result-row:nth-child(odd){background:var(--bg2)}
+.result-row .label{font-weight:600;color:var(--ink)}
+.result-row .val{font-family:var(--mono);font-size:12px;color:var(--ink2)}
+.sig{color:#166534;font-weight:800}
+.nsig{color:var(--ink3)}
+
+/* SCROLL ANCHOR FIX */
+[id]{scroll-margin-top:30px}
+</style>
+</head>
+<body>
+
+<div class="toc-progress" id="progress-bar"></div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">📖 Modul Dokumentasi Lengkap</div>
+    <h1>Panduan <em>Regresi Logistik<br>Multinomial</em> Dinamis</h1>
+    <p>Dokumentasi komprehensif untuk pengguna awam hingga profesional — mencakup teori statistik, konfigurasi model, interpretasi output, dan analisis lanjutan.</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item"><strong>7 Modul</strong> panduan lengkap</div>
+      <div class="hero-meta-item"><strong>Awam → Profesional</strong> semua tingkat</div>
+      <div class="hero-meta-item"><strong>Rumus + Interpretasi</strong> disertai contoh</div>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+<!-- SIDEBAR NAV -->
+<nav class="sidebar">
+  <div class="nav-section">
+    <div class="nav-label">Mulai di sini</div>
+    <a class="nav-link active" onclick="goto('intro')">Apa Itu Tool Ini?</a>
+    <a class="nav-link" onclick="goto('asumsi')">Asumsi & Prasyarat</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Konfigurasi</div>
+    <a class="nav-link" onclick="goto('data')">Tab Data & Upload</a>
+    <a class="nav-link" onclick="goto('config')">Tab Konfigurasi</a>
+    <div class="nav-sub">
+      <a class="nav-link" onclick="goto('preproc')">Pra-pemrosesan</a>
+      <a class="nav-link" onclick="goto('optimizer')">Optimasi & Iterasi</a>
+      <a class="nav-link" onclick="goto('cov')">Standard Error</a>
+      <a class="nav-link" onclick="goto('advanced-opts')">Opsi Lanjutan</a>
+    </div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Rumus & Teori</div>
+    <a class="nav-link" onclick="goto('formula')">Model & Rumus Inti</a>
+    <a class="nav-link" onclick="goto('softmax')">Softmax & Probabilitas</a>
+    <a class="nav-link" onclick="goto('estimation')">Proses Estimasi</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Membaca Hasil</div>
+    <a class="nav-link" onclick="goto('gof')">Goodness-of-Fit</a>
+    <a class="nav-link" onclick="goto('koef')">Koefisien & p-value</a>
+    <a class="nav-link" onclick="goto('confusion')">Confusion Matrix</a>
+    <a class="nav-link" onclick="goto('interp')">Interpretasi Otomatis</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Fitur Lanjutan</div>
+    <a class="nav-link" onclick="goto('visual')">Visualisasi</a>
+    <a class="nav-link" onclick="goto('simulasi')">Simulasi & Kalkulator</a>
+    <a class="nav-link" onclick="goto('analanjutan')">Elasticity, VOT, Sensitivity</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Referensi</div>
+    <a class="nav-link" onclick="goto('troubleshoot')">Troubleshooting</a>
+    <a class="nav-link" onclick="goto('faq')">FAQ</a>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<!-- ===================== INTRO ===================== -->
+<section class="doc-section" id="intro">
+  <span class="section-num">MODUL 01</span>
+  <h2 class="section-heading">Apa Itu Tool Ini?</h2>
+  <p class="lead">Tool ini adalah kalkulator Regresi Logistik Multinomial berbasis browser yang dapat digunakan langsung tanpa instalasi apapun. Anda cukup upload data Excel/CSV, pilih variabel, dan klik "Jalankan Analisis".</p>
+
+  <div class="callout" data-label="Untuk siapa?">
+    <div class="grid3">
+      <div>
+        <div class="opt-box">
+          <div class="opt-title">👶 Pengguna Awam</div>
+          <p>Anda hanya ingin tahu: <em>"dari beberapa faktor, mana yang paling mempengaruhi pilihan seseorang?"</em> — cukup upload data dan baca hasil persentase probabilitas.</p>
+        </div>
+      </div>
+      <div>
+        <div class="opt-box">
+          <div class="opt-title">🎓 Peneliti / Mahasiswa</div>
+          <p>Butuh koefisien, p-value, Pseudo-R², AIC, BIC untuk laporan ilmiah? Semua tersedia lengkap dengan export CSV.</p>
+        </div>
+      </div>
+      <div>
+        <div class="opt-box">
+          <div class="opt-title">🔬 Profesional</div>
+          <p>Perlu regularisasi Ridge, elasticity, Value of Time (VOT), sensitivity scenario, konversi koefisien non-z-score untuk dipakai di software lain? Semuanya ada di tab Analisis Lanjutan.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub-heading">📌 Kasus Penggunaan Tipikal</h3>
+  <p>Tool ini dirancang khusus untuk situasi di mana <strong>variabel dependen (Y) bersifat kategorikal dan memiliki 3 atau lebih kategori</strong>. Contoh nyata dari data contoh bawaan:</p>
+
+  <div class="card card-accent">
+    <strong>Contoh Studi: Pilihan Moda Transportasi</strong><br>
+    <p style="margin-top:8px;margin-bottom:0">Responden ditanya moda transportasi pilihan mereka: <span class="badge b-blue">Transum</span> <span class="badge b-green">Motor</span> <span class="badge b-gold">Mobil</span>. Variabel yang diperiksa: usia, pendapatan, kepemilikan kendaraan, waktu tempuh, biaya, dll. Tool ini mengestimasi probabilitas seseorang memilih tiap moda berdasarkan profilnya.</p>
+  </div>
+
+  <p>Kasus lain yang cocok: pilihan merek produk, keputusan investasi, diagnosa kategori penyakit, pilihan karir, dll.</p>
+
+  <h3 class="sub-heading">🗂️ Alur Kerja Umum</h3>
+  <div class="flow-row">
+    <div class="flow-box active">1 Upload Data</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">2 Konfigurasi</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">3 Jalankan</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">4 Baca Hasil</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">5 Visualisasi</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">6 Simulasi</div>
+  </div>
+</section>
+
+<!-- ===================== ASUMSI ===================== -->
+<section class="doc-section" id="asumsi">
+  <span class="section-num">MODUL 02</span>
+  <h2 class="section-heading">Asumsi & Prasyarat Model</h2>
+  <p class="lead">Regresi Logistik Multinomial memiliki sejumlah asumsi yang harus dipahami sebelum menginterpretasikan hasil. Melanggar asumsi ini tidak akan mencegah model berjalan, tapi hasil bisa menyesatkan.</p>
+
+  <div class="dt-wrap">
+    <table class="doc-table">
+      <thead><tr><th>Asumsi</th><th>Penjelasan</th><th>Cara Cek</th><th>Dampak Jika Dilanggar</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>IIA<br><span class="badge b-gray">Independence of Irrelevant Alternatives</span></td>
+          <td>Rasio probabilitas antara dua pilihan tidak dipengaruhi oleh ada/tidaknya pilihan lain. Jika P(Motor)/P(Mobil) = 2, rasio ini berlaku regardless pilihan Transum ada atau tidak.</td>
+          <td>Uji Hausman-McFadden (di luar tool ini). Secara logis: pertimbangkan apakah alternatif benar-benar "irrelevant".</td>
+          <td>Estimasi koefisien bisa bias. Pertimbangkan Nested Logit atau Mixed Logit.</td>
+        </tr>
+        <tr>
+          <td>Independensi Observasi</td>
+          <td>Setiap baris data merupakan observasi yang independen — keputusan satu individu tidak mempengaruhi individu lain.</td>
+          <td>Perhatikan desain survei. Panel data (individu yang diukur berulang) melanggar asumsi ini.</td>
+          <td>Standard error terlalu kecil, p-value terlalu kecil (terlalu banyak "signifikan").</td>
+        </tr>
+        <tr>
+          <td>Tidak Ada Multikolinearitas Sempurna</td>
+          <td>Variabel X tidak boleh merupakan kombinasi linear sempurna satu sama lain (misalnya: biaya_a + biaya_b = total_biaya, lalu ketiganya dimasukkan).</td>
+          <td>Hessian singular saat komputasi SE akan memunculkan error. Cek korelasi antar variabel.</td>
+          <td>Model tidak bisa diestimasi. Error "Hessian hampir singular".</td>
+        </tr>
+        <tr>
+          <td>Tidak Ada Perfect Separation</td>
+          <td>Tidak boleh ada variabel yang dengan sempurna memisahkan kategori Y (misal: semua yang pendapatannya > 10jt selalu memilih Mobil, tanpa pengecualian).</td>
+          <td>McFadden R² mendekati 1, koefisien sangat besar, SE sangat besar. Tool akan memunculkan peringatan.</td>
+          <td>Koefisien diverge ke ±∞, estimasi tidak stabil. Gunakan Ridge regularisasi.</td>
+        </tr>
+        <tr>
+          <td>Hubungan Linear Log-Odds</td>
+          <td>Hubungan antara X numerik dan log-odds dari Y diasumsikan linear. Hubungan non-linear tidak tertangkap secara otomatis.</td>
+          <td>Plot residual, coba transformasi (log, kuadrat) jika hubungan terlihat melengkung.</td>
+          <td>Estimasi kurang akurat, terutama di ujung distribusi X.</td>
+        </tr>
+        <tr>
+          <td>Ukuran Sampel Memadai</td>
+          <td>Aturan praktis: minimal 10–20 observasi per parameter yang diestimasi. Dengan 3 kategori Y dan 5 variabel X, anda butuh (3-1)×(5+1) = 12 parameter → minimal 120–240 observasi ideal.</td>
+          <td>Hitung: (jumlah kategori Y - 1) × (jumlah variabel X + 1).</td>
+          <td>Overfitting, estimasi tidak stabil, CI sangat lebar.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="alert a-warn">
+    <span class="alert-icon">⚠️</span>
+    <strong>IIA adalah asumsi terkuat</strong> — dan sering diabaikan. Jika konteks penelitian Anda melibatkan alternatif yang saling bersubstitusi dekat (misal Transum cepat vs Transum lambat sebagai dua kategori terpisah), pertimbangkan model yang lebih canggih seperti Nested Logit.
+  </div>
+</section>
+
+<!-- ===================== DATA ===================== -->
+<section class="doc-section" id="data">
+  <span class="section-num">MODUL 03</span>
+  <h2 class="section-heading">Tab Data & Upload File</h2>
+  <p class="lead">Tool menerima file <strong>Excel (.xlsx, .xls)</strong> dan <strong>CSV (.csv)</strong>. Data harus berbentuk tabel dengan baris = observasi dan kolom = variabel.</p>
+
+  <h3 class="sub-heading">📋 Format Data yang Diterima</h3>
+  <div class="card">
+    <h4 class="minor-heading">Aturan Format</h4>
+    <ul style="font-size:14px;padding-left:1.2rem;line-height:2.2;color:var(--ink2)">
+      <li><strong>Baris pertama</strong> harus berisi nama kolom (header)</li>
+      <li>Satu baris = satu observasi (satu responden/satu pengukuran)</li>
+      <li>Nilai numerik: angka biasa, boleh menggunakan koma atau titik desimal</li>
+      <li>Nilai kategorikal: teks bebas (misal: "Mobil", "Motor", "Tinggi", "Rendah")</li>
+      <li>Nilai kosong (blank) boleh ada — pilih cara penanganan di konfigurasi</li>
+      <li>Prefix "Rp" pada angka akan diabaikan secara otomatis</li>
+    </ul>
+  </div>
+
+  <h3 class="sub-heading">🔍 Deteksi Tipe Kolom Otomatis</h3>
+  <p>Tool secara otomatis mendeteksi apakah kolom bersifat <em class="term">numerik</em> atau <em class="term">kategorikal</em> berdasarkan aturan berikut:</p>
+
+  <div class="formula">
+    <span class="comment">// Rasio nilai yang bisa diparse sebagai angka</span><br>
+    <span class="hi">ratio</span> = jumlah_nilai_numerik / total_nilai_non_kosong<br><br>
+    <span class="hi">Jika ratio</span> <span class="op">≥ 0.9</span> → kolom = <span class="val">"numeric"</span><br>
+    <span class="hi">Jika ratio</span> <span class="op">&lt; 0.9</span> → kolom = <span class="val">"categorical"</span>
+  </div>
+
+  <div class="alert a-info">
+    <span class="alert-icon">ℹ️</span>
+    Kolom seperti "Punya Mobil" dengan nilai 0/1 akan terdeteksi sebagai <strong>numerik</strong>, bukan kategorikal. Ini valid — nilai 0 dan 1 akan diperlakukan sebagai angka. Jika Anda ingin menjadikannya kategorikal (agar menjadi dummy "Ya"/"Tidak"), ubah nilainya menjadi teks di Excel sebelum upload.
+  </div>
+
+  <h3 class="sub-heading">📂 Opsi Penanganan Missing Value</h3>
+  <div class="grid2">
+    <div class="opt-box">
+      <div class="opt-title"><span class="badge b-red">Error</span> Error jika ada kosong</div>
+      <p>Analisis langsung berhenti dan menampilkan pesan error jika ada nilai kosong pada kolom yang digunakan. Gunakan ini jika Anda yakin data sudah bersih dan ingin mengetahui persis di mana ada masalah.</p>
+    </div>
+    <div class="opt-box">
+      <div class="opt-title"><span class="badge b-gold">Drop</span> Drop baris kosong</div>
+      <p>Baris yang memiliki nilai kosong pada kolom Y atau kolom X yang dipilih akan otomatis dihapus dari analisis. Jumlah baris yang di-drop dilaporkan di hasil. Ini adalah pilihan yang lebih praktis untuk data survei nyata.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CONFIG ===================== -->
+<section class="doc-section" id="config">
+  <span class="section-num">MODUL 04</span>
+  <h2 class="section-heading">Tab Konfigurasi — Panduan Lengkap</h2>
+  <p class="lead">Tab Konfigurasi adalah pusat kontrol model. Di sinilah Anda menentukan variabel, metode estimasi, dan opsi lanjutan. Memahami setiap opsi akan menentukan kualitas dan keandalan hasil analisis.</p>
+
+  <h3 class="sub-heading" id="preproc">⚙️ Pengaturan Variabel Utama</h3>
+
+  <div class="dt-wrap">
+    <table class="doc-table">
+      <thead><tr><th>Pengaturan</th><th>Penjelasan Detail</th><th>Tips</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Variabel Dependen (Y)</td>
+          <td>Kolom yang berisi kategori yang ingin diprediksi/dijelaskan. Harus bersifat kategorikal dengan minimal 2 kategori unik. Untuk regresi multinomial: harus memiliki 3 kategori atau lebih.</td>
+          <td>Pastikan nama kategori konsisten — "mobil", "Mobil", dan "MOBIL" dianggap tiga kategori berbeda!</td>
+        </tr>
+        <tr>
+          <td>Kategori Referensi (Baseline)</td>
+          <td>Kategori Y yang dijadikan "pembanding" atau <em>baseline</em>. Semua koefisien diinterpretasikan <em>relatif terhadap</em> kategori ini. Log-odds kategori referensi ditetapkan = 0.</td>
+          <td>Pilih kategori yang paling umum atau paling "netral" sebagai referensi. Tidak mengubah goodness-of-fit, hanya mengubah cara baca koefisien.</td>
+        </tr>
+        <tr>
+          <td>Kolom ID</td>
+          <td>Kolom yang digunakan sebagai label/identitas tiap observasi di tabel hasil. Jika "(otomatis)", nomor urut 1,2,3... digunakan.</td>
+          <td>Tidak berpengaruh pada perhitungan. Berguna untuk menelusuri prediksi observasi tertentu.</td>
+        </tr>
+        <tr>
+          <td>Variabel Independen (X)</td>
+          <td>Kolom yang digunakan sebagai prediktor. Kolom numerik masuk sebagai satu variabel. Kolom kategorikal otomatis di-<em>dummy</em>: jika ada K kategori, dibuat K-1 dummy variable (kategori pertama alfabet jadi referensi dummy).</td>
+          <td>Hindari memasukkan variabel Y, ID, dan variabel yang merupakan transformasi langsung dari variabel lain yang sudah ada (multikolinearitas).</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sub-heading">🔄 Standardisasi Variabel Numerik</h3>
+
+  <div class="card card-accent">
+    <p><strong>Apa itu Z-Score Standardisasi?</strong><br>
+    Setiap variabel numerik X diubah menjadi: <span class="f-inline">x_baru = (x - mean) / SD</span>. Hasilnya: rata-rata = 0, SD = 1.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="opt-box">
+      <div class="opt-title"><span class="opt-tag">Default</span> Ya, Z-Score</div>
+      <p><strong>Kapan pakai:</strong> Selalu direkomendasikan jika variabel X Anda memiliki satuan berbeda (contoh: usia dalam tahun, pendapatan dalam juta, waktu dalam menit). Tanpa standardisasi, variabel dengan nilai besar mendominasi estimasi secara artifisial.</p>
+      <p style="margin-top:8px"><strong>Konsekuensi:</strong> Koefisien yang dihasilkan adalah koefisien "per SD perubahan". Untuk mendapatkan koefisien per satuan asli, gunakan "Export Koefisien Non-Z CSV".</p>
+    </div>
+    <div class="opt-box">
+      <div class="opt-title">Tidak, Gunakan Satuan Asli</div>
+      <p><strong>Kapan pakai:</strong> Jika semua variabel sudah berskala sama, atau Anda ingin langsung menggunakan koefisien dalam satuan asli. Juga berguna jika semua X adalah dummy variable (0/1).</p>
+      <p style="margin-top:8px"><strong>Risiko:</strong> Konvergensi bisa lebih lambat jika skala variabel sangat berbeda (mis. usia 1-80 vs pendapatan 500.000-50.000.000).</p>
+    </div>
+  </div>
+
+  <h3 class="sub-heading" id="optimizer">🔧 Regularisasi (Ridge / L2)</h3>
+
+  <div class="alert a-tip">
+    <span class="alert-icon">💡</span>
+    <strong>Untuk pengguna awam:</strong> Regularisasi adalah cara untuk "mengekang" koefisien agar tidak terlalu besar. Analoginya seperti rem pada mobil — mencegah model "ngebut" berlebihan yang justru bikin tidak stabil di data baru.
+  </div>
+
+  <div class="grid2">
+    <div class="opt-box">
+      <div class="opt-title">Tidak Ada (MLE Murni)</div>
+      <p><strong>Maksimum Likelihood Estimation murni.</strong> Koefisien yang memaksimalkan likelihood data tanpa pembatasan apapun. Gunakan ini sebagai default jika data Anda cukup besar dan tidak ada perfect separation.</p>
+    </div>
+    <div class="opt-box">
+      <div class="opt-title">Ridge / L2 Penalized</div>
+      <p>Menambahkan penalti <span class="f-inline">λ × Σβ²</span> pada fungsi loss. Koefisien didorong mendekati nol tapi tidak pernah tepat nol. <strong>Gunakan ketika:</strong> data kecil, ada perfect/quasi-separation, atau McFadden R² mencurigakan (>0.7).</p>
+    </div>
+  </div>
+
+  <h4 class="minor-heading">Lambda Ridge (λ)</h4>
+  <p>Nilai default: <span class="f-inline">0.001</span>. Ini adalah kekuatan regularisasi:</p>
+  <div class="card">
+    <div class="prog"><span style="width:120px;font-size:13px">λ = 0.0001</span><div class="prog-bar"><div class="prog-fill" style="width:10%"></div></div><span style="font-size:13px;color:var(--ink3)">Regularisasi sangat lemah</span></div>
+    <div class="prog"><span style="width:120px;font-size:13px">λ = 0.001</span><div class="prog-bar"><div class="prog-fill" style="width:25%"></div></div><span style="font-size:13px;color:var(--ink3)">Default — seimbang</span></div>
+    <div class="prog"><span style="width:120px;font-size:13px">λ = 0.01</span><div class="prog-bar"><div class="prog-fill" style="width:50%"></div></div><span style="font-size:13px;color:var(--ink3)">Sedang — untuk dataset kecil</span></div>
+    <div class="prog"><span style="width:120px;font-size:13px">λ = 0.1</span><div class="prog-bar"><div class="prog-fill" style="width:80%"></div></div><span style="font-size:13px;color:var(--ink3)">Kuat — menekan koefisien signifikan</span></div>
+    <div class="prog"><span style="width:120px;font-size:13px">λ = 1.0</span><div class="prog-bar"><div class="prog-fill" style="width:100%"></div></div><span style="font-size:13px;color:var(--ink3)">Sangat kuat — hampir semua β → 0</span></div>
+  </div>
+
+  <h3 class="sub-heading">🏃 Metode Optimasi</h3>
+
+  <div class="grid2">
+    <div class="opt-box">
+      <div class="opt-title"><span class="opt-tag">Direkomendasikan</span> Adam Gradient Descent</div>
+      <p><strong>Adaptive Moment Estimation</strong>. Algoritma modern yang secara otomatis menyesuaikan learning rate per parameter menggunakan rata-rata momentum orde pertama (<em class="term">m</em>) dan orde kedua (<em class="term">v</em>). Lebih cepat konvergen, lebih stabil di berbagai tipe data.</p>
+      <p style="margin-top:8px">Parameter internal: β₁=0.9, β₂=0.999, ε=1e-8 (nilai standar dari paper Adam asli).</p>
+    </div>
+    <div class="opt-box">
+      <div class="opt-title">Gradient Descent Biasa</div>
+      <p><strong>Vanilla Gradient Descent</strong> dengan learning rate tetap. Update setiap iterasi: <span class="f-inline">β -= lr × grad / n</span>. Lebih prediktabel tapi bisa lebih lambat dan lebih sensitif terhadap pilihan learning rate.</p>
+      <p style="margin-top:8px">Berguna untuk debugging atau ketika Anda ingin memahami proses optimasi lebih transparan.</p>
+    </div>
+  </div>
+
+  <h4 class="minor-heading">Parameter Optimasi</h4>
+  <div class="dt-wrap">
+    <table class="doc-table">
+      <thead><tr><th>Parameter</th><th>Default</th><th>Penjelasan</th><th>Kapan Diubah</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Iterasi Maksimum</td>
+          <td>5000</td>
+          <td>Batas maksimal langkah optimasi. Jika toleransi konvergensi terpenuhi sebelum ini, proses berhenti lebih awal.</td>
+          <td>Naikkan ke 10.000–50.000 jika model belum konvergen (peringatan di hasil). Turunkan untuk data kecil yang butuh respons cepat.</td>
+        </tr>
+        <tr>
+          <td>Learning Rate</td>
+          <td>0.03</td>
+          <td>Ukuran langkah update parameter per iterasi. Terlalu besar → diverge. Terlalu kecil → konvergensi sangat lambat.</td>
+          <td>Turunkan ke 0.01 jika ada peringatan divergensi. Naikkan ke 0.05–0.1 jika konvergensi lambat dengan Adam. Jangan melebihi 0.5.</td>
+        </tr>
+        <tr>
+          <td>Toleransi Konvergensi</td>
+          <td>1e-6</td>
+          <td>Model dianggap konvergen jika |loss sekarang − loss sebelumnya| &lt; toleransi ini. Semakin kecil = lebih presisi tapi lebih lama.</td>
+          <td>Naikkan ke 1e-4 untuk analisis eksplorasi cepat. Turunkan ke 1e-8 untuk penelitian yang butuh presisi tinggi.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sub-heading" id="cov">📐 Standard Error & Covariance</h3>
+
+  <div class="grid2">
+    <div class="opt-box">
+      <div class="opt-title"><span class="opt-tag">Direkomendasikan</span> Full Covariance Matrix</div>
+      <p>SE dihitung dari <strong>invers penuh matriks Hessian</strong> (second-order partial derivatives of log-likelihood). Lebih akurat karena memperhitungkan korelasi antar parameter. Dibutuhkan untuk p-value yang valid secara statistik.</p>
+    </div>
+    <div class="opt-box">
+      <div class="opt-title">Diagonal Hessian Saja</div>
+      <p>Hanya menggunakan diagonal Hessian — mengabaikan kovariansi antar parameter. Lebih cepat, tapi SE dan p-value hanya merupakan <strong>pendekatan kasar</strong>. Cocok untuk eksplorasi awal, tidak untuk pelaporan formal.</p>
+    </div>
+  </div>
+
+  <h4 class="minor-heading">Hessian Ridge Stabilizer</h4>
+  <p>Nilai kecil (default: <span class="f-inline">1e-6</span>) yang ditambahkan ke diagonal Hessian sebelum inversi. Mencegah error "Hessian hampir singular" ketika Hessian mendekati non-invertible. Naikkan ke <span class="f-inline">0.001</span> jika terus muncul error singularitas.</p>
+
+  <h3 class="sub-heading" id="advanced-opts">📊 Opsi Analisis Lanjutan</h3>
+  <div class="grid3">
+    <div class="opt-box">
+      <div class="opt-title">Elasticity</div>
+      <p>Mengukur: jika variabel X naik 1%, probabilitas memilih kategori Y berubah berapa persen? Berguna untuk mengukur kepekaan relatif antar variabel.</p>
+    </div>
+    <div class="opt-box">
+      <div class="opt-title">Sensitivity Scenario</div>
+      <p>Menampilkan: jika variabel X dinaikkan/diturunkan sebesar X% dari nilai rata-ratanya, probabilitas prediksi berubah berapa? Persentase skenario bisa dikonfigurasi (default 10%).</p>
+    </div>
+    <div class="opt-box">
+      <div class="opt-title">Value of Time (VOT)</div>
+      <p>Khusus studi transportasi: menghitung berapa nilai moneter dari satu satuan waktu berdasarkan rasio <span class="f-inline">-β_waktu / β_biaya</span>. Membutuhkan variabel waktu dan biaya yang berbeda.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FORMULA ===================== -->
+<section class="doc-section" id="formula">
+  <span class="section-num">MODUL 05</span>
+  <h2 class="section-heading">Rumus Inti & Cara Kerja Model</h2>
+  <p class="lead">Bagian ini menjelaskan matematika di balik Regresi Logistik Multinomial — dari persamaan dasar hingga proses estimasi. Pengguna awam bisa melewati bagian ini, namun memahaminya akan sangat membantu interpretasi.</p>
+
+  <h3 class="sub-heading">📐 Model Dasar: Fungsi Utilitas</h3>
+  <p>Untuk setiap kategori Y = k (kecuali referensi), model menghitung <em class="term">utilitas</em> (V):</p>
+
+  <div class="code-wrap">
+    <div class="formula">
+      <span class="comment">// Fungsi utilitas untuk kategori k vs kategori referensi (ref)</span><br>
+      <span class="hi">V_k</span> = <span class="op">β₀ₖ</span> + <span class="op">β₁ₖ</span>·x₁ + <span class="op">β₂ₖ</span>·x₂ + ... + <span class="op">βₚₖ</span>·xₚ<br><br>
+      <span class="comment">// Kategori referensi selalu = 0</span><br>
+      <span class="hi">V_ref</span> = 0<br><br>
+      <span class="comment">// Ini adalah log-odds: ln[ P(Y=k) / P(Y=ref) ]</span><br>
+      <span class="hi">V_k</span> = ln[ P(Y=k|x) / P(Y=ref|x) ]
+    </div>
+  </div>
+
+  <div class="alert a-info">
+    <span class="alert-icon">ℹ️</span>
+    <strong>Intuisi:</strong> Utilitas V_k adalah "nilai" atau "daya tarik" dari kategori k bagi individu dengan profil x. Semakin besar V_k, semakin besar probabilitas individu itu memilih kategori k.
+  </div>
+
+  <h3 class="sub-heading" id="softmax">🎯 Dari Utilitas ke Probabilitas: Fungsi Softmax</h3>
+  <p>Setelah utilitas tiap kategori dihitung, probabilitas dihitung menggunakan fungsi Softmax:</p>
+
+  <div class="formula">
+    <span class="comment">// Softmax — mengubah skor menjadi probabilitas yang berjumlah 1</span><br>
+    <span class="hi">P(Y=k|x)</span> = <span class="op">exp(V_k)</span> / [ <span class="op">exp(V₁)</span> + <span class="op">exp(V₂)</span> + ... + <span class="op">exp(V_K)</span> ]<br><br>
+    <span class="comment">// Dengan V_ref = 0, maka exp(V_ref) = exp(0) = 1</span><br>
+    <span class="hi">P(Y=ref|x)</span> = 1 / [ <span class="val">1</span> + <span class="op">exp(V₁)</span> + <span class="op">exp(V₂)</span> + ... ]<br><br>
+    <span class="comment">// Properti penting: Σ P(Y=k|x) = 1 untuk semua k</span>
+  </div>
+
+  <div class="callout" data-label="Contoh Perhitungan">
+    <p>Misalkan untuk seseorang tertentu diperoleh: V_Motor = 1.2, V_Transum = 0.3, V_Mobil = 0 (referensi)</p>
+    <div class="card" style="background:var(--bg2);margin-top:12px">
+      <div class="result-row"><span class="label">exp(V_Motor) = exp(1.2)</span><span class="val">= 3.320</span></div>
+      <div class="result-row"><span class="label">exp(V_Transum) = exp(0.3)</span><span class="val">= 1.350</span></div>
+      <div class="result-row"><span class="label">exp(V_Mobil) = exp(0)</span><span class="val">= 1.000</span></div>
+      <div class="result-row"><span class="label">Jumlah (denominator)</span><span class="val">= 5.670</span></div>
+      <hr style="margin:8px 0;border-color:var(--border)">
+      <div class="result-row"><span class="label">P(Motor)</span><span class="val sig">3.320 / 5.670 = 58.6%</span></div>
+      <div class="result-row"><span class="label">P(Transum)</span><span class="val">1.350 / 5.670 = 23.8%</span></div>
+      <div class="result-row"><span class="label">P(Mobil)</span><span class="val">1.000 / 5.670 = 17.6%</span></div>
+    </div>
+  </div>
+
+  <h3 class="sub-heading" id="estimation">⚙️ Proses Estimasi: Maksimum Likelihood</h3>
+  <p>Tujuan estimasi adalah menemukan nilai β yang memaksimalkan <em class="term">log-likelihood</em> — yaitu seberapa besar "kemungkinan" model menghasilkan data yang kita observasi.</p>
+
+  <div class="formula">
+    <span class="comment">// Negative Log-Likelihood yang diminimalkan</span><br>
+    <span class="hi">NLL</span> = − Σᵢ ln[ <span class="op">P(Y=yᵢ | xᵢ)</span> ]<br><br>
+    <span class="comment">// Dengan Ridge: ditambah penalti</span><br>
+    <span class="hi">NLL_penalized</span> = NLL + <span class="op">λ</span> × Σⱼ βⱼ²<br><br>
+    <span class="comment">// Gradient (arah turunan) untuk update β via Adam/GD</span><br>
+    <span class="hi">∂NLL/∂βₖⱼ</span> = −Σᵢ [ <span class="val">𝟏(yᵢ=k)</span> − <span class="op">P(Y=k|xᵢ)</span> ] · xᵢⱼ + <span class="op">2λβₖⱼ</span>
+  </div>
+
+  <div class="alert a-tip">
+    <span class="alert-icon">💡</span>
+    <strong>Intuisi gradient:</strong> Untuk setiap observasi i, jika Y aktual = k tapi model memprediksi P(k) rendah, maka gradient "mendorong" koefisien β_k naik agar prediksi membaik. Proses ini berulang ribuan kali hingga konvergen.
+  </div>
+
+  <h3 class="sub-heading">📏 Hessian & Standard Error</h3>
+  <div class="formula">
+    <span class="comment">// Hessian: matriks turunan kedua dari NLL (ukuran kelengkungan)</span><br>
+    <span class="hi">H[a,b]</span> = Σᵢ <span class="op">P(Y=a|xᵢ)</span> · [ <span class="val">δ(a=b)</span> − <span class="op">P(Y=b|xᵢ)</span> ] · xᵢᵣ · xᵢ꜀<br><br>
+    <span class="comment">// Covariance Matrix = invers Hessian</span><br>
+    <span class="hi">Cov(β)</span> = <span class="op">H⁻¹</span><br><br>
+    <span class="comment">// Standard Error parameter j = akar diagonal covariance</span><br>
+    <span class="hi">SE(βⱼ)</span> = <span class="op">√ Cov(β)[j,j]</span>
+  </div>
+</section>
+
+<!-- ===================== GOF ===================== -->
+<section class="doc-section" id="gof">
+  <span class="section-num">MODUL 06</span>
+  <h2 class="section-heading">Membaca Hasil — Goodness-of-Fit</h2>
+  <p class="lead">Goodness-of-Fit mengukur seberapa baik model menjelaskan data. Ada beberapa metrik yang masing-masing memiliki cara baca berbeda.</p>
+
+  <div class="metric-row">
+    <div class="metric-card"><div class="metric-val">%</div><div class="metric-lbl">Akurasi Prediksi</div></div>
+    <div class="metric-card"><div class="metric-val">R²</div><div class="metric-lbl">McFadden Pseudo-R²</div></div>
+    <div class="metric-card"><div class="metric-val">AIC</div><div class="metric-lbl">Akaike Criterion</div></div>
+    <div class="metric-card"><div class="metric-val">BIC</div><div class="metric-lbl">Bayesian Criterion</div></div>
+    <div class="metric-card"><div class="metric-val">χ²</div><div class="metric-lbl">LR Chi-square</div></div>
+  </div>
+
+  <div class="dt-wrap">
+    <table class="doc-table">
+      <thead><tr><th>Metrik</th><th>Rumus</th><th>Cara Baca</th><th>Panduan Nilai</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Akurasi Prediksi</td>
+          <td><span class="f-inline">correct / n × 100%</span></td>
+          <td>Berapa persen observasi yang diprediksi benar (kategori dengan probabilitas tertinggi = kategori aktual).</td>
+          <td>Harus dibandingkan dengan baseline naïve (selalu prediksi kategori terbanyak). Jika baseline = 60%, akurasi model 65% tidak signifikan.</td>
+        </tr>
+        <tr>
+          <td>McFadden Pseudo-R²</td>
+          <td><span class="f-inline">1 − LL_model / LL_null</span></td>
+          <td>Analog R² regresi linear, tapi bukan proporsi variansi. Mengukur peningkatan log-likelihood relatif terhadap model null (hanya intercept).</td>
+          <td>0.2–0.4 = good fit. >0.4 = excellent (atau curiga perfect separation). &lt;0.1 = model kurang informatif. <strong>Tidak bisa dibandingkan langsung dengan R² OLS.</strong></td>
+        </tr>
+        <tr>
+          <td>AIC</td>
+          <td><span class="f-inline">2k − 2×LL_model</span></td>
+          <td>Mengukur kualitas model sambil menghukum kompleksitas (k = jumlah parameter). Semakin kecil AIC, semakin baik. Berguna untuk membandingkan model dengan variabel berbeda.</td>
+          <td>Gunakan untuk model selection: model dengan AIC lebih rendah lebih baik. Tidak ada nilai "absolut" — harus dibandingkan.</td>
+        </tr>
+        <tr>
+          <td>BIC</td>
+          <td><span class="f-inline">k×ln(n) − 2×LL_model</span></td>
+          <td>Seperti AIC tapi penalti kompleksitas lebih besar (bergantung ukuran sampel n). Semakin kecil BIC, semakin baik.</td>
+          <td>BIC lebih konservatif dari AIC untuk sampel besar. Jika AIC dan BIC tidak sepakat, BIC umumnya dipilih untuk model yang lebih parsimonious.</td>
+        </tr>
+        <tr>
+          <td>LR Chi-square</td>
+          <td><span class="f-inline">2×(LL_model − LL_null)</span></td>
+          <td>Likelihood Ratio test: apakah model dengan prediktor secara signifikan lebih baik dari model null? Diuji dengan distribusi chi-square dengan df = k − jumlah_kategori_Y.</td>
+          <td>p-value &lt; 0.05: model secara keseluruhan signifikan. Ini adalah uji signifikansi model secara global.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="alert a-warn">
+    <span class="alert-icon">⚠️</span>
+    <strong>Jebakan McFadden R²:</strong> Nilai di atas 0.7 atau mendekati 1 hampir selalu mengindikasikan <em>perfect separation</em> (ada variabel yang memisahkan kategori dengan sempurna) atau <em>overfitting</em> parah. Periksa apakah variabel X Anda "terlalu informatif" (misalnya menyertakan variabel proxy dari Y itu sendiri).
+  </div>
+</section>
+
+<!-- ===================== KOEFISIEN ===================== -->
+<section class="doc-section" id="koef">
+  <span class="section-num">MODUL 06B</span>
+  <h2 class="section-heading">Membaca Hasil — Koefisien & Signifikansi</h2>
+
+  <h3 class="sub-heading">📋 Kolom Tabel Koefisien</h3>
+  <div class="dt-wrap">
+    <table class="doc-table">
+      <thead><tr><th>Kolom</th><th>Definisi</th><th>Cara Interpretasi</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Kategori vs Ref</td>
+          <td>Kategori Y mana yang dibandingkan terhadap kategori referensi.</td>
+          <td>Koefisien di baris ini mengukur asosiasi variabel X dengan log-odds memilih kategori ini <em>dibanding</em> kategori referensi.</td>
+        </tr>
+        <tr>
+          <td>Koefisien β</td>
+          <td>Estimasi parameter — perubahan log-odds per unit X (atau per SD jika z-score).</td>
+          <td><strong>β > 0:</strong> meningkatkan log-odds memilih kategori vs referensi. <strong>β &lt; 0:</strong> menurunkan. Besarnya tidak bisa langsung dibandingkan antar variabel berbeda satuan (gunakan elasticity).</td>
+        </tr>
+        <tr>
+          <td>Std. Error (SE)</td>
+          <td>Ukuran ketidakpastian estimasi β. Diturunkan dari akar diagonal invers Hessian.</td>
+          <td>SE besar → estimasi tidak presisi. Bisa karena sampel kecil, multikolinearitas, atau variabel kurang informatif.</td>
+        </tr>
+        <tr>
+          <td>z-value</td>
+          <td><span class="f-inline">z = β / SE</span>. Rasio estimasi terhadap ketidakpastiannya.</td>
+          <td>|z| > 1.96 → signifikan di α=0.05. |z| > 2.576 → signifikan di α=0.01.</td>
+        </tr>
+        <tr>
+          <td>p-value</td>
+          <td>Probabilitas mendapatkan z-value sebesar ini jika H₀: β=0 benar. Dihitung dari distribusi normal standar dua sisi.</td>
+          <td>p &lt; 0.05: tolak H₀, koefisien signifikan. p > 0.05: gagal tolak H₀, tidak cukup bukti koefisien ≠ 0.</td>
+        </tr>
+        <tr>
+          <td>Signifikansi</td>
+          <td>Kode bintang: *** p&lt;0.001, ** p&lt;0.01, * p&lt;0.05, . p&lt;0.1, ns tidak signifikan.</td>
+          <td>Standar pelaporan ilmiah internasional (konvensi R lm/glm).</td>
+        </tr>
+        <tr>
+          <td>Exp(β) / Odds Ratio</td>
+          <td><span class="f-inline">OR = e^β</span>. Rasio odds antara kategori k dan referensi ketika X naik 1 unit.</td>
+          <td><strong>OR > 1:</strong> X meningkatkan odds relatif. <strong>OR &lt; 1:</strong> X menurunkan odds relatif. <strong>OR = 1.5:</strong> odds 50% lebih tinggi untuk setiap kenaikan 1 unit X.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sub-heading">🔄 Koefisien Z-Score vs Non-Z-Score</h3>
+  <div class="card card-gold">
+    <strong>Konversi Koefisien (jika menggunakan standardisasi z-score)</strong><br>
+    <p style="margin-top:8px">Koefisien z-score tidak bisa langsung dipakai di software lain tanpa preprocessing. Gunakan rumus konversi:</p>
+    <div class="formula" style="margin-top:10px">
+      <span class="comment">// Koefisien per satuan asli</span><br>
+      <span class="hi">β′ᵢ</span> = <span class="op">βᵢ</span> / <span class="val">SDᵢ</span><br><br>
+      <span class="comment">// Intercept dikoreksi untuk mean dan SD</span><br>
+      <span class="hi">β′₀</span> = <span class="op">β₀</span> − Σ ( <span class="val">βᵢ × Meanᵢ / SDᵢ</span> )
+    </div>
+    <p style="margin-top:8px;font-size:13px">Nilai Mean dan SD yang digunakan untuk konversi ditampilkan dalam tabel "Statistik Standardisasi" di tab Hasil. Gunakan "Export Koefisien Non-Z CSV" untuk mengunduh versi yang sudah dikonversi.</p>
+  </div>
+
+  <h3 class="sub-heading" id="confusion">🔲 Confusion Matrix</h3>
+  <p>Confusion matrix menampilkan hitungan prediksi vs aktual untuk semua kombinasi kategori:</p>
+
+  <div class="callout" data-label="Cara Baca">
+    <ul style="font-size:14px;line-height:2.2;padding-left:1.2rem;color:var(--ink2)">
+      <li><strong>Diagonal (sel yang di-highlight biru):</strong> prediksi benar. Total diagonal / total observasi = Akurasi.</li>
+      <li><strong>Di luar diagonal, baris aktual k, kolom prediksi j:</strong> observasi yang aktualnya k tapi diprediksi j (salah klasifikasi).</li>
+      <li><strong>Total baris:</strong> jumlah observasi aktual per kategori. <strong>Total kolom:</strong> jumlah yang diprediksi ke kategori itu.</li>
+      <li>Confusion matrix asimetris — penting untuk melihat <em>pola</em> kesalahan, bukan hanya total kesalahan.</li>
+    </ul>
+  </div>
+
+  <h3 class="sub-heading" id="interp">🤖 Interpretasi Otomatis</h3>
+  <p>Tool secara otomatis menghasilkan interpretasi ringkas di bawah tabel hasil. Berikut panduan membaca teks interpretasi tersebut:</p>
+
+  <div class="tab-bar">
+    <button class="itab on" onclick="showItab(this,'interp-awam')">Pengguna Awam</button>
+    <button class="itab" onclick="showItab(this,'interp-prof')">Profesional</button>
+  </div>
+  <div id="interp-awam" class="iview on">
+    <div class="card card-green">
+      <ul style="font-size:14px;line-height:2.2;padding-left:1.2rem;color:var(--ink2)">
+        <li><strong>"β positif meningkatkan log-odds"</strong> → bayangkan ini seperti "skor ketertarikan". Makin besar skor, makin besar peluang memilih kategori itu dibanding kategori referensi.</li>
+        <li><strong>"Odds Ratio &gt; 1"</strong> → misal OR = 1.8 untuk Pendapatan terhadap (Motor vs Mobil): setiap kenaikan 1 SD pendapatan meningkatkan odds memilih Motor dibanding Mobil sebesar 80%.</li>
+        <li><strong>"p &lt; 0.05"</strong> → variabel ini "benar-benar berpengaruh", bukan kebetulan acak dari data.</li>
+        <li><strong>"Kolom kategorikal X otomatis diubah menjadi dummy"</strong> → misalnya kolom "Kenyamanan" dengan nilai Rendah/Sedang/Tinggi akan menghasilkan dua variabel: "Kenyamanan=Sedang" dan "Kenyamanan=Tinggi", dibandingkan terhadap "Kenyamanan=Rendah" (referensi).</li>
+      </ul>
+    </div>
+  </div>
+  <div id="interp-prof" class="iview">
+    <div class="card">
+      <ul style="font-size:14px;line-height:2;padding-left:1.2rem;color:var(--ink2)">
+        <li>Koefisien β dalam model z-score diinterpretasikan sebagai perubahan log-odds per perubahan satu SD variabel X, ceteris paribus.</li>
+        <li>Odds Ratio (Exp β) adalah rasio odds antara kategori k dan referensi — bukan relative risk. Odds ratio tidak simetris: OR=2 tidak berarti OR kebalikannya=0.5 memberikan efek yang sama besarnya.</li>
+        <li>Untuk dummy variable: OR mengukur perbedaan odds antara kategori dummy tersebut dengan kategori referensi dummy, ceteris paribus.</li>
+        <li>p-value dihitung berdasarkan asumsi normalitas asimptotik (z-test). Valid untuk sampel besar; untuk sampel kecil gunakan dengan kehati-hatian.</li>
+        <li>AIC/BIC berguna untuk model selection dengan variabel berbeda. McFadden R² tidak bisa dibandingkan lintas dataset atau lintas model dengan distribusi berbeda.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== VISUALISASI ===================== -->
+<section class="doc-section" id="visual">
+  <span class="section-num">MODUL 07A</span>
+  <h2 class="section-heading">Tab Visualisasi</h2>
+  <p class="lead">Tab Visualisasi menampilkan empat jenis plot yang masing-masing memberikan perspektif berbeda tentang model. Semua plot dapat didownload sebagai PNG.</p>
+
+  <div class="dt-wrap">
+    <table class="doc-table">
+      <thead><tr><th>Nama Plot</th><th>Apa yang Ditampilkan</th><th>Cara Membaca</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Distribusi Aktual Y</td>
+          <td>Bar chart frekuensi tiap kategori Y dalam data.</td>
+          <td>Cek ketidakseimbangan kelas (class imbalance). Jika satu kategori mendominasi (&gt;80%), model mungkin bias ke kategori itu.</td>
+        </tr>
+        <tr>
+          <td>Rata-rata Probabilitas per Kelas Aktual (Grouped Bar)</td>
+          <td>Untuk setiap kategori aktual (sumbu X), tampilkan rata-rata probabilitas yang diberikan model ke setiap kategori (batang berwarna).</td>
+          <td><strong>Ideal:</strong> untuk kelas aktual "Motor", batang "Motor" seharusnya paling tinggi. Jika tidak, model kesulitan membedakan kategori tersebut.</td>
+        </tr>
+        <tr>
+          <td>Koefisien Terbesar (Coefficient Plot)</td>
+          <td>Bar chart horizontal menampilkan 16 koefisien terbesar (absolut) untuk semua kategori vs referensi, dikodekan dengan warna per kategori.</td>
+          <td>Koefisien positif (kanan) meningkatkan log-odds. Koefisien negatif (kiri) menurunkan log-odds. Panjang bar = kekuatan pengaruh (dalam unit z-score).</td>
+        </tr>
+        <tr>
+          <td>Probability Curve vs X</td>
+          <td>Plot kurva probabilitas setiap kategori terhadap satu variabel X numerik yang dipilih (variabel lain difiksasi di mean/modus).</td>
+          <td>Sumbu X = nilai variabel pilihan. Sumbu Y = probabilitas. Menampilkan dengan jelas bagaimana perubahan satu variabel menggeser distribusi probabilitas antar kategori.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===================== SIMULASI ===================== -->
+<section class="doc-section" id="simulasi">
+  <span class="section-num">MODUL 07B</span>
+  <h2 class="section-heading">Tab Simulasi — Kalkulator Probabilitas</h2>
+  <p class="lead">Tab Simulasi memungkinkan Anda menghitung probabilitas pilihan untuk profil individu tertentu secara interaktif. Ini adalah fitur paling intuitif untuk pengguna awam.</p>
+
+  <h3 class="sub-heading">🧪 Cara Menggunakan Simulasi</h3>
+  <ol class="step-list">
+    <li>Setelah analisis selesai, buka tab <strong>Simulasi</strong>.</li>
+    <li>Formulir otomatis menampilkan semua variabel X yang digunakan, dengan <strong>nilai default = rata-rata (numerik) atau modus (kategorikal)</strong> dari data training.</li>
+    <li>Masukkan nilai profil individu yang ingin Anda prediksi. Contoh: usia = 25, pendapatan = 3.500.000, punya mobil = tidak, dll.</li>
+    <li>Klik <strong>"Hitung Probabilitas"</strong> — hasilnya langsung muncul berupa bar probabilitas untuk setiap kategori Y.</li>
+    <li>Ubah nilai salah satu variabel dan hitung ulang untuk melihat bagaimana perubahan itu mempengaruhi prediksi.</li>
+  </ol>
+
+  <div class="alert a-tip">
+    <span class="alert-icon">💡</span>
+    <strong>Tips:</strong> Gunakan Simulasi untuk "bereksperimen" dengan skenario what-if. Misalnya: "Kalau pendapatan naik dari 3 juta ke 5 juta, seberapa besar kemungkinan orang berpindah dari Motor ke Mobil?"
+  </div>
+
+  <div class="card card-accent">
+    <strong>Apa yang Terjadi di Balik Layar?</strong>
+    <p style="margin-top:8px;font-size:13px">Tool mengambil nilai input Anda, melakukan standardisasi z-score (jika aktif) menggunakan mean dan SD dari data training, memasukkan ke rumus utilitas V_k, lalu menghitung softmax. Hasilnya adalah probabilitas yang konsisten dengan model yang diestimasi.</p>
+  </div>
+</section>
+
+<!-- ===================== ANALISIS LANJUTAN ===================== -->
+<section class="doc-section" id="analanjutan">
+  <span class="section-num">MODUL 07C</span>
+  <h2 class="section-heading">Analisis Lanjutan — Elasticity, Sensitivity, VOT</h2>
+  <p class="lead">Tiga analisis lanjutan ini memberikan wawasan lebih dalam tentang model, khususnya untuk penelitian transportasi dan perilaku pilihan (discrete choice).</p>
+
+  <h3 class="sub-heading">📈 Elasticity</h3>
+  <div class="formula">
+    <span class="comment">// Elasticity probabilitas terhadap variabel X numerik</span><br>
+    <span class="hi">E(Pₖ, Xⱼ)</span> = <span class="op">∂Pₖ/∂Xⱼ</span> × <span class="val">Xⱼ_mean / Pₖ_mean</span><br><br>
+    <span class="comment">// Efek marginal (dihitung dengan numerical difference)</span><br>
+    <span class="hi">∂Pₖ/∂Xⱼ</span> ≈ [ P(Y=k | Xⱼ+δ) − P(Y=k | Xⱼ) ] / δ
+  </div>
+  <p><strong>Interpretasi:</strong> Elasticity = 0.5 untuk pasangan (Motor, Pendapatan) berarti: kenaikan 1% pendapatan dari nilai rata-ratanya meningkatkan probabilitas memilih Motor sebesar 0.5%. Elasticity memungkinkan perbandingan "kekuatan pengaruh" antar variabel yang berbeda satuan secara langsung.</p>
+
+  <div class="card">
+    <h4 class="minor-heading">Jenis Elasticity</h4>
+    <div class="result-row"><span class="label">Direct Elasticity (positif)</span><span class="val">X naik → P(kategori itu) naik</span></div>
+    <div class="result-row"><span class="label">Direct Elasticity (negatif)</span><span class="val">X naik → P(kategori itu) turun</span></div>
+    <div class="result-row"><span class="label">Cross Elasticity</span><span class="val">X naik → P(kategori lain) berubah (kompensasi)</span></div>
+  </div>
+
+  <h3 class="sub-heading">🎛️ Sensitivity Scenario</h3>
+  <p>Sensitivity Scenario mensimulasikan: <em>"Jika variabel X dinaikkan sebesar N% dari nilai rata-ratanya, probabilitas setiap kategori berubah berapa?"</em></p>
+
+  <div class="formula">
+    <span class="comment">// Untuk setiap variabel numerik X_j</span><br>
+    <span class="hi">X_j_scenario</span> = <span class="op">X_j_mean</span> × ( 1 + <span class="val">pct/100</span> )<br><br>
+    <span class="comment">// Perubahan probabilitas</span><br>
+    <span class="hi">ΔP</span> = P( Y=k | X_j=X_j_scenario, X_lain=mean ) − P( Y=k | semua X=mean )<br><br>
+    <span class="hi">Δ Relatif</span> = <span class="op">ΔP</span> / <span class="val">P_awal</span> × 100%
+  </div>
+
+  <p>Hasilnya disajikan sebagai tabel dan bar chart yang menunjukkan variabel mana yang paling sensitif — berubah kecil saja sudah mengubah probabilitas banyak.</p>
+
+  <h3 class="sub-heading">⏱️ Value of Time (VOT)</h3>
+  <div class="card card-gold">
+    <strong>Apa itu Value of Time?</strong>
+    <p style="margin-top:8px">VOT adalah nilai moneter yang dilekatkan individu pada satu satuan waktu — berapa rupiah yang bersedia dibayar untuk menghemat satu menit perjalanan. Ini adalah konsep fundamental dalam ekonomi transportasi.</p>
+    <div class="formula" style="margin-top:12px">
+      <span class="comment">// VOT dari koefisien skala asli (non-z-score)</span><br>
+      <span class="hi">VOT</span> = − <span class="op">β_waktu</span> / <span class="val">β_biaya</span><br><br>
+      <span class="comment">// Satuan: mengikuti input (mis. menit perjalanan / rupiah → Rp/menit)</span><br>
+      <span class="hi">VOT per jam</span> = VOT × 60
+    </div>
+    <p style="margin-top:10px;font-size:13px">⚠️ <strong>Penting:</strong> β_waktu dan β_biaya yang digunakan adalah koefisien yang sudah dikonversi ke skala asli (non-z-score), bukan koefisien z-score. Tool menghitung ini secara otomatis.</p>
+  </div>
+
+  <div class="alert a-warn">
+    <span class="alert-icon">⚠️</span>
+    VOT hanya bermakna jika tanda koefisien waktu negatif (semakin lama waktu, semakin kecil probabilitas memilih) dan tanda koefisien biaya juga negatif. Jika tidak, VOT yang dihasilkan mungkin tidak memiliki interpretasi ekonomi yang valid.
+  </div>
+</section>
+
+<!-- ===================== TROUBLESHOOT ===================== -->
+<section class="doc-section" id="troubleshoot">
+  <span class="section-num">MODUL 08</span>
+  <h2 class="section-heading">Troubleshooting — Masalah Umum</h2>
+
+  <div class="tab-bar">
+    <button class="itab on" onclick="showItab(this,'ts-error')">Error & Peringatan</button>
+    <button class="itab" onclick="showItab(this,'ts-hasil')">Hasil Mencurigakan</button>
+    <button class="itab" onclick="showItab(this,'ts-performa')">Performa</button>
+  </div>
+
+  <div id="ts-error" class="iview on">
+    <div class="dt-wrap">
+      <table class="doc-table">
+        <thead><tr><th>Pesan Error</th><th>Penyebab</th><th>Solusi</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Hessian hampir singular</td>
+            <td>Matriks Hessian tidak dapat diinversi — tanda multikolinearitas sempurna atau variabel yang tidak informatif.</td>
+            <td>Aktifkan standardisasi z-score. Aktifkan Ridge regularisasi. Kurangi jumlah variabel X. Naikkan Hessian Ridge Stabilizer ke 0.001.</td>
+          </tr>
+          <tr>
+            <td>Observasi valid terlalu sedikit</td>
+            <td>Setelah drop missing values, kurang dari 5 observasi tersisa.</td>
+            <td>Cek data untuk nilai kosong berlebihan. Pertimbangkan imputasi sebelum upload.</td>
+          </tr>
+          <tr>
+            <td>Variabel dependen harus ≥ 2 kategori</td>
+            <td>Kolom Y yang dipilih memiliki hanya satu nilai unik (setelah filter missing).</td>
+            <td>Pilih kolom Y yang berbeda, atau periksa apakah kolom diisi dengan benar.</td>
+          </tr>
+          <tr>
+            <td>Tidak ada fitur valid</td>
+            <td>Semua variabel X yang dipilih adalah kategorikal dengan hanya satu nilai unik dalam data valid.</td>
+            <td>Pilih variabel X yang memiliki variasi dalam data.</td>
+          </tr>
+          <tr>
+            <td>SE = NaN</td>
+            <td>Varians parameter tidak bisa dihitung — diagonal covariance negatif atau nol.</td>
+            <td>Aktifkan Ridge regularisasi dan/atau naikkan Hessian Ridge Stabilizer.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="ts-hasil" class="iview">
+    <div class="dt-wrap">
+      <table class="doc-table">
+        <thead><tr><th>Gejala</th><th>Kemungkinan Penyebab</th><th>Tindakan</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>McFadden R² > 0.7</td>
+            <td>Perfect separation, overfitting, atau variabel X yang merupakan proxy langsung dari Y.</td>
+            <td>Periksa apakah ada variabel X yang "terlalu sempurna" sebagai prediktor. Aktifkan Ridge. Pertimbangkan pengurangan variabel.</td>
+          </tr>
+          <tr>
+            <td>Koefisien sangat besar (>10)</td>
+            <td>Perfect/quasi separation. Model "menghafal" data.</td>
+            <td>Aktifkan Ridge dengan λ = 0.01 atau lebih. Periksa distribusi variabel tersebut.</td>
+          </tr>
+          <tr>
+            <td>Semua p-value > 0.05</td>
+            <td>Sampel terlalu kecil, atau variabel X memang tidak berpengaruh, atau multikolinearitas tinggi.</td>
+            <td>Periksa ukuran sampel. Coba kurangi variabel X. Tidak ada solusi instan jika memang data tidak mendukung.</td>
+          </tr>
+          <tr>
+            <td>Akurasi rendah padahal R² tinggi</td>
+            <td>Class imbalance parah — model memprediksi kategori mayoritas hampir selalu.</td>
+            <td>Periksa distribusi Y. Pertimbangkan metrik lain selain akurasi (precision, recall per kelas di confusion matrix).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="ts-performa" class="iview">
+    <div class="dt-wrap">
+      <table class="doc-table">
+        <thead><tr><th>Kondisi</th><th>Dampak</th><th>Solusi</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Data sangat besar (&gt;5000 baris, &gt;20 variabel)</td>
+            <td>Browser mungkin lambat atau freeze saat optimasi.</td>
+            <td>Kurangi iterasi maksimum ke 2000. Gunakan toleransi konvergensi lebih longgar (1e-4). Pertimbangkan software statistik dedicated (R, Python).</td>
+          </tr>
+          <tr>
+            <td>Tidak konvergen dalam iterasi maksimum</td>
+            <td>Hasil masih ada, tapi estimasi mungkin belum optimal.</td>
+            <td>Naikkan iterasi. Turunkan learning rate. Aktifkan standardisasi. Aktifkan Adam optimizer.</td>
+          </tr>
+          <tr>
+            <td>Upload Excel gagal</td>
+            <td>File corrupt atau format tidak standar.</td>
+            <td>Export ke CSV dari Excel terlebih dahulu, lalu upload CSV.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FAQ ===================== -->
+<section class="doc-section" id="faq">
+  <span class="section-num">MODUL 09</span>
+  <h2 class="section-heading">FAQ — Pertanyaan Umum</h2>
+
+  <div id="faq-list">
+    <div class="callout" data-label="Pertanyaan 1" style="margin-bottom:1.5rem">
+      <strong>Apa perbedaan Regresi Logistik Multinomial dengan Regresi Linear Biasa?</strong>
+      <p style="margin-top:10px;font-size:14px">Regresi Linear memprediksi nilai kontinu (harga, berat, suhu). Regresi Logistik Multinomial memprediksi probabilitas dari tiga atau lebih kategori diskrit (pilihan moda, merek produk). Output berupa persentase, bukan angka kontinu.</p>
+    </div>
+
+    <div class="callout" data-label="Pertanyaan 2" style="margin-bottom:1.5rem">
+      <strong>Mengapa saya harus memilih "Kategori Referensi"?</strong>
+      <p style="margin-top:10px;font-size:14px">Model multinomial bekerja dengan membandingkan setiap kategori terhadap satu kategori "dasar". Pilihan referensi tidak mempengaruhi prediksi probabilitas — hanya mempengaruhi bagaimana koefisien dibaca. Pilih kategori yang paling masuk akal sebagai "baseline" dalam konteks studi Anda.</p>
+    </div>
+
+    <div class="callout" data-label="Pertanyaan 3" style="margin-bottom:1.5rem">
+      <strong>Apakah tool ini menggunakan data saya untuk tujuan lain?</strong>
+      <p style="margin-top:10px;font-size:14px">Tidak. Semua perhitungan dilakukan sepenuhnya di browser Anda (<em>client-side JavaScript</em>). Data tidak dikirim ke server manapun. Anda bisa memverifikasi ini dengan mematikan koneksi internet setelah halaman terbuka — tool tetap berfungsi penuh.</p>
+    </div>
+
+    <div class="callout" data-label="Pertanyaan 4" style="margin-bottom:1.5rem">
+      <strong>Bagaimana cara membandingkan dua model yang berbeda variabel X-nya?</strong>
+      <p style="margin-top:10px;font-size:14px">Gunakan AIC atau BIC. Jalankan model pertama, catat AIC-nya. Jalankan model kedua, catat AIC-nya. Model dengan AIC lebih kecil lebih baik. Jangan gunakan McFadden R² untuk perbandingan lintas model yang berbeda variabel secara kasar.</p>
+    </div>
+
+    <div class="callout" data-label="Pertanyaan 5" style="margin-bottom:1.5rem">
+      <strong>Apakah hasil tool ini sama dengan software R atau SPSS?</strong>
+      <p style="margin-top:10px;font-size:14px">Untuk sampel besar dan kondisi normal, hasilnya seharusnya sangat dekat dengan R (<code>nnet::multinom</code>) atau Stata (<code>mlogit</code>). Perbedaan kecil mungkin terjadi karena perbedaan algoritma optimasi dan implementasi Hessian. Untuk riset ilmiah yang dipublikasikan, disarankan memverifikasi dengan software statistik terakreditasi.</p>
+    </div>
+
+    <div class="callout" data-label="Pertanyaan 6" style="margin-bottom:1.5rem">
+      <strong>Berapa banyak observasi minimum yang dibutuhkan?</strong>
+      <p style="margin-top:10px;font-size:14px">Tool mensyaratkan minimum 5 observasi untuk berjalan, tapi ini jauh di bawah kebutuhan statistik yang valid. Aturan praktis: minimal <strong>10 observasi per parameter</strong>. Hitung parameter = (K-1) × (P+1), di mana K = jumlah kategori Y dan P = jumlah variabel X (dummy sudah dihitung). Untuk studi yang akan dipublikasikan, target minimal 20 observasi per parameter.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<div style="text-align:center;padding:3rem 0;color:var(--ink3);font-size:13px;border-top:1px solid var(--border)">
+  <p>Modul ini dibuat untuk mendampingi penggunaan tool <strong>Regresi Logistik Multinomial Dinamis</strong>.</p>
+  <p style="margin-top:4px">Semua perhitungan dijalankan sepenuhnya di browser — tanpa server, tanpa penyimpanan data.</p>
+</div>
+
+</main>
+</div>
+
+<script>
+function goto(id){
+  document.getElementById(id).scrollIntoView({behavior:'smooth'});
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+}
+function showItab(el, vid){
+  const bar = el.closest('.tab-bar');
+  bar.querySelectorAll('.itab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  const container = bar.nextElementSibling;
+  let sib = container;
+  while(sib){
+    if(sib.classList && sib.classList.contains('iview')){sib.classList.remove('on')}
+    sib = sib.nextElementSibling;
+  }
+  document.getElementById(vid).classList.add('on');
+}
+window.addEventListener('scroll',()=>{
+  const el = document.getElementById('progress-bar');
+  const h = document.documentElement.scrollHeight - window.innerHeight;
+  el.style.width = (window.scrollY / h * 100) + '%';
+  // highlight active nav
+  const sections = document.querySelectorAll('[id]');
+  let active = '';
+  sections.forEach(s=>{
+    if(s.getBoundingClientRect().top < 120) active = s.id;
+  });
+  document.querySelectorAll('.nav-link').forEach(l=>{
+    l.classList.toggle('active', l.getAttribute('onclick')&&l.getAttribute('onclick').includes("'"+active+"'"));
+  });
+});
+</script>
+</body>
+</html>
